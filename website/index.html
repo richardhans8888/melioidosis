@@ -1,0 +1,537 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Melioidosis Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: three full-height panels on a horizontal snap track (swipe), each scrolls vertically inside. Dark "microscope field" first. */
+:root{
+  --bg:#0A1519; --surface:#10232A; --raise:#16303A; --line:#22404B; --dot:#1B3640;
+  --fg:#E9F2EF; --muted:#8EA9A6; --faint:#5F7C7B;
+  --stain:#FF5A92; --water:#45C9E8; --soil:#E0AA4A; --live:#62D8A0; --bad:#FF7A59;
+  --display:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;
+  --body:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){
+  --bg:#F2F6F4; --surface:#FFFFFF; --raise:#E8EFEC; --line:#D3DFDB; --dot:#D5E1DD;
+  --fg:#0C1E23; --muted:#4F6966; --faint:#7D9592;
+  --stain:#D0175C; --water:#0787A8; --soil:#A66C00; --live:#14864F; --bad:#D2471F; color-scheme:light;
+}}
+:root[data-theme="light"]{
+  --bg:#F2F6F4; --surface:#FFFFFF; --raise:#E8EFEC; --line:#D3DFDB; --dot:#D5E1DD;
+  --fg:#0C1E23; --muted:#4F6966; --faint:#7D9592;
+  --stain:#D0175C; --water:#0787A8; --soil:#A66C00; --live:#14864F; --bad:#D2471F; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:var(--water)}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:var(--bg)}
+.brand{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand i{width:22px;height:10px;border-radius:6px;background:var(--stain);position:relative;display:inline-block;opacity:.9}
+.brand i::before,.brand i::after{content:"";position:absolute;top:2px;width:6px;height:6px;border-radius:50%;background:var(--bg)}
+.brand i::before{left:2px}.brand i::after{right:2px}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 14px var(--body);padding:8px 14px;border-radius:999px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.tabs button b{font-family:var(--mono);font-weight:600;font-size:11px;opacity:.7}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+.tabs button:focus-visible,button:focus-visible,.chip:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+
+/* swipe track */
+.track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;height:100%}
+.track::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;width:100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always}
+.wrap{max-width:1140px;margin:0 auto;padding-block:36px 96px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:56px}
+.nextbtn{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:5;appearance:none;border:1px solid var(--line);
+  background:var(--surface);color:var(--fg);width:48px;height:48px;border-radius:50%;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#prev{left:max(18px,calc(env(safe-area-inset-left,0px) + 12px))} #next{right:max(18px,calc(env(safe-area-inset-right,0px) + 12px))}
+.nextbtn[disabled]{opacity:.25;cursor:default}
+.dots{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(32px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;z-index:5}
+.dots span{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
+.dots span.on{width:28px;background:var(--fg)}
+
+/* type */
+.eyebrow{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.02em}
+h1{font-size:clamp(52px,10vw,124px);font-weight:800;line-height:.92}
+h2{font-size:clamp(30px,4.6vw,52px);font-weight:700;line-height:1.02}
+h3{font-size:20px;font-weight:700;line-height:1.15}
+.lede{font-size:clamp(17px,2vw,21px);color:var(--muted);max-width:34ch;margin:0}
+.lede b{color:var(--fg);font-weight:600}
+.sec{display:flex;flex-direction:column;gap:22px}
+.sechead{display:flex;flex-direction:column;gap:8px}
+.small{font-size:13px;color:var(--faint)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+.hero>div{min-width:0;display:flex;flex-direction:column;gap:18px}
+.scope{position:relative;aspect-ratio:1;max-width:100%;width:min(440px,100%);justify-self:center;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,var(--surface) 0 58%,var(--bg) 72%);border:1px solid var(--line);overflow:hidden}
+.scope canvas{width:100%;height:100%;display:block}
+.scope .tag{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font:600 11px var(--mono);letter-spacing:.1em;color:var(--muted);background:var(--bg);padding:4px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.sci{font-style:italic;color:var(--stain);font-weight:600}
+
+/* stat tiles */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.stat .v{font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1;letter-spacing:-.02em}
+.stat .k{font-size:14px;color:var(--muted)}
+.c-stain{color:var(--stain)}.c-water{color:var(--water)}.c-soil{color:var(--soil)}.c-live{color:var(--live)}.c-bad{color:var(--bad)}
+
+/* infection chain */
+.chain{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0}
+.step svg{width:56px;height:56px}
+.step .t{font-weight:600}
+.step .d{font-size:14px;color:var(--muted)}
+.step:not(:last-child)::after{content:"";position:absolute;right:-9px;top:44px;width:8px;height:8px;border-top:2px solid var(--faint);border-right:2px solid var(--faint);transform:rotate(45deg);z-index:1;background:transparent}
+
+/* timeline */
+.tl{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.tl .ev{flex:0 0 220px;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.tl .y{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;letter-spacing:-.03em}
+.tl .ev p{margin:0;font-size:14px;color:var(--muted)}
+.tl .ev .w{font-weight:600;color:var(--fg);font-size:15px}
+.tl .ev.hl{border-color:var(--stain)}
+
+/* bucket sim */
+.sim{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px}
+.sim>div{min-width:0}
+.ctrl{display:flex;flex-direction:column;gap:16px}
+.seg{display:flex;background:var(--raise);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font:600 14px var(--body);padding:10px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--fg)}
+label.lab{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--water)}
+.verdict{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.15}
+.bucketsvg{width:100%;max-width:560px;justify-self:center}
+
+/* data page */
+.bignums{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.bignums .stat .v{font-size:clamp(26px,3vw,36px)}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:16px;position:relative}
+.mapscroll{overflow-x:auto}
+.mapscroll svg{display:block;width:100%;min-width:640px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px;padding:6px 4px 12px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:500 13px var(--body);padding:7px 12px;border-radius:999px;display:flex;gap:8px;align-items:center;cursor:pointer}
+.chip[aria-pressed="false"]{opacity:.4}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font:600 12px var(--body);padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .12s}
+.sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.src{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.src .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--raise);color:var(--muted)}
+.src .n{font-family:var(--display);font-weight:800;font-size:30px;line-height:1}
+.src .w{font-size:14px;color:var(--muted);margin:0}
+.src a{font-size:13px;text-decoration:none;font-weight:600;overflow-wrap:anywhere}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flow .f{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.flow .f b{font-family:var(--display);font-size:22px}
+.flow .f span{font-size:13px;color:var(--muted)}
+.flow .arr{color:var(--faint);font-size:22px}
+
+/* models page */
+.models{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.mg{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.mg .h{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.mg li{font-weight:600;font-size:15px}
+.mg.phys{border-color:var(--live)}
+.mg.phys li{color:var(--live)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card svg{width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.call{font-family:var(--display);font-weight:700;font-size:clamp(22px,3vw,30px);line-height:1.1;letter-spacing:-.015em}
+.explain{min-height:48px;font-size:15px;color:var(--muted);border-left:3px solid var(--water);padding-left:12px}
+svg text{font-family:var(--body)}
+.ax{fill:var(--faint);font-size:12px}
+.lb{fill:var(--fg);font-size:13px;font-weight:500}
+.lbm{fill:var(--muted);font-size:12px}
+.vl{font-family:var(--mono);font-size:12.5px;font-weight:600}
+.grid line{stroke:var(--line)}
+.bar-row{cursor:pointer}
+.bar-row:hover rect.hit{fill:var(--raise)}
+.verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vd{border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c)}
+.vd .h{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.vd p{margin:0;font-size:15px;color:var(--muted)}
+.vd b{color:var(--fg)}
+.foot{font-size:13px;color:var(--faint);border-top:1px solid var(--line);padding-top:18px}
+
+@media (max-width:900px){
+  .hero,.sim,.two{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .chain{grid-template-columns:1fr 1fr}
+  .step:not(:last-child)::after{display:none}
+  .bignums{grid-template-columns:repeat(3,1fr)}
+  .models{grid-template-columns:1fr 1fr}
+  .verdicts{grid-template-columns:1fr}
+  .tabs button span{display:none}
+}
+@media (max-width:520px){
+  .bignums{grid-template-columns:repeat(2,1fr)}
+  .brand span{display:none}
+  .nextbtn{width:42px;height:42px}
+}
+@media (prefers-reduced-motion:reduce){ .track{scroll-behavior:auto} *{transition:none!important} }
+</style>
+<div class="app">
+<header class="bar">
+  <div class="brand"><i aria-hidden="true"></i><span>Melioidosis Explorer</span></div>
+  <nav class="tabs" role="tablist" aria-label="Pages">
+    <button role="tab" id="t0" aria-selected="true" data-i="0"><b>01</b>Disease</button>
+    <button role="tab" id="t1" aria-selected="false" data-i="1"><b>02</b>Data</button>
+    <button role="tab" id="t2" aria-selected="false" data-i="2"><b>03</b>Models</button>
+  </nav>
+</header>
+
+<main class="track" id="track">
+
+<!-- ===================== 01 DISEASE ===================== -->
+<section class="page" id="disease" aria-labelledby="t0"><div class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">A disease that lives in the ground</p>
+      <h1>Melioidosis</h1>
+      <p class="lede">Caused by <span class="sci">Burkholderia pseudomallei</span>, a bacterium in wet tropical soil. <b>It kills up to 4 in 10 people it infects.</b></p>
+    </div>
+    <div class="scope" aria-label="Animated view of rod-shaped bacteria with bipolar staining, as seen under a microscope" role="img">
+      <canvas id="scope"></canvas><span class="tag">GRAM-NEGATIVE ROD · ×1000</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="v c-stain num">165,000</span><span class="k">people infected each year</span></div>
+    <div class="stat"><span class="v c-stain num">89,000</span><span class="k">deaths each year</span></div>
+    <div class="stat"><span class="v c-soil num">10–40%</span><span class="k">die even with treatment</span></div>
+    <div class="stat"><span class="v c-water num">0</span><span class="k">spread person to person</span></div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><p class="eyebrow">How it reaches a person</p><h2>From soil to sepsis in five steps</h2></div>
+    <div class="chain">
+      <div class="step">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="14" width="48" height="8" rx="3" fill="var(--live)" opacity=".7"/><rect x="4" y="24" width="48" height="12" rx="3" fill="var(--soil)" opacity=".55"/><rect x="4" y="38" width="48" height="12" rx="3" fill="var(--soil)" opacity=".85"/><rect x="18" y="41" width="12" height="5" rx="2.5" fill="var(--stain)"/></svg>
+        <span class="t">Waits in the soil</span><span class="d">10–30 cm down, for years</span>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 6c8 10 13 17 13 24a13 13 0 0 1-26 0c0-7 5-14 13-24z" fill="var(--water)"/><path d="M28 50V36m-6 6 6-6 6 6" stroke="var(--bg)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        <span class="t">Soil gets soaked</span><span class="d">Water lifts it to the surface</span>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 38c10 0 14-8 22-8s10 6 18 6" stroke="var(--fg)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M10 18h22M14 24h26M8 12h16" stroke="var(--water)" stroke-width="3" stroke-linecap="round"/><path d="M24 44l6 6M30 44l-6 6" stroke="var(--stain)" stroke-width="3" stroke-linecap="round"/></svg>
+        <span class="t">Enters the body</span><span class="d">A cut, breathing storm air, or drinking water</span>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--fg)" stroke-width="2.5"/><circle cx="28" cy="28" r="7" fill="var(--raise)" stroke="var(--muted)" stroke-width="2"/><rect x="11" y="16" width="10" height="4" rx="2" fill="var(--stain)"/><rect x="34" y="36" width="10" height="4" rx="2" fill="var(--stain)" transform="rotate(30 39 38)"/><rect x="33" y="14" width="10" height="4" rx="2" fill="var(--stain)" transform="rotate(-25 38 16)"/></svg>
+        <span class="t">Hides inside cells</span><span class="d">Escapes the immune system, resists many antibiotics</span>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="23" y="6" width="10" height="32" rx="5" fill="none" stroke="var(--fg)" stroke-width="2.5"/><circle cx="28" cy="42" r="8" fill="var(--bad)"/><rect x="26" y="18" width="4" height="22" rx="2" fill="var(--bad)"/></svg>
+        <span class="t">Sickness, 1–3 weeks later</span><span class="d">Pneumonia, abscesses, sepsis. Often mistaken for TB</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><p class="eyebrow">History · swipe sideways</p><h2>115 years of a hidden killer</h2></div>
+    <div class="tl" id="tl"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><p class="eyebrow">Try it · the idea behind our model</p><h2>Rain is not enough. The soil has to be full.</h2></div>
+    <div class="sim">
+      <div class="ctrl">
+        <span class="small">Before the rain, the soil is</span>
+        <div class="seg" role="group" aria-label="Soil before the rain">
+          <button type="button" id="dry" aria-pressed="true">Dry · June</button>
+          <button type="button" id="wet" aria-pressed="false">Wet · August</button>
+        </div>
+        <label class="lab" for="rain"><span>Rain this week</span><span class="num" id="rainv">90 mm</span></label>
+        <input type="range" id="rain" min="0" max="200" step="5" value="90">
+        <div class="verdict" id="verdict"></div>
+        <span class="small">The soil is a 150 mm bucket. Above 80% full, the bacteria come up.</span>
+      </div>
+      <svg class="bucketsvg" viewBox="0 0 560 300" role="img" aria-label="Soil column filling with water; bacteria rise when the soil is more than 80 percent full" id="bucket">
+        <defs><clipPath id="col"><rect x="60" y="40" width="440" height="230" rx="14"/></clipPath></defs>
+        <rect x="60" y="40" width="440" height="230" rx="14" fill="var(--soil)" opacity=".28"/>
+        <g clip-path="url(#col)"><rect id="water" x="60" y="270" width="440" height="0" fill="var(--water)" opacity=".55" style="transition:y .9s ease,height .9s ease"/></g>
+        <line x1="50" x2="510" y1="86" y2="86" stroke="var(--stain)" stroke-width="2" stroke-dasharray="7 6"/>
+        <text x="510" y="78" text-anchor="end" class="vl" fill="var(--stain)">80% · DANGER LINE</text>
+        <rect x="60" y="30" width="440" height="10" rx="4" fill="var(--live)" opacity=".7"/>
+        <g id="bugs"></g>
+        <text x="40" y="44" text-anchor="end" class="ax">surface</text>
+        <text x="40" y="270" text-anchor="end" class="ax">150 mm</text>
+        <text x="280" y="294" text-anchor="middle" class="lbm" id="pct">0% full</text>
+      </svg>
+    </div>
+  </div>
+</div></section>
+
+<!-- ===================== 02 DATA ===================== -->
+<section class="page" id="data" aria-labelledby="t1"><div class="wrap">
+  <div class="sechead">
+    <p class="eyebrow">Everything we collected</p>
+    <h2>One country to train.<br>Fifteen to test. Africa to predict.</h2>
+  </div>
+  <div class="bignums">
+    <div class="stat"><span class="v num c-soil">925</span><span class="k">Taiwan cases, 2012–2025</span></div>
+    <div class="stat"><span class="v num c-soil">575</span><span class="k">Taiwan cases with onset date</span></div>
+    <div class="stat"><span class="v num c-water">15</span><span class="k">test sites, 9 countries</span></div>
+    <div class="stat"><span class="v num c-stain">82</span><span class="k">African cases, 25 countries</span></div>
+    <div class="stat"><span class="v num">67</span><span class="k">weather stations, daily</span></div>
+    <div class="stat"><span class="v num">185</span><span class="k">features per week</span></div>
+  </div>
+
+  <div class="mapbox">
+    <div class="legend" id="legend"></div>
+    <div class="mapscroll"><svg id="map" viewBox="0 0 1440 400" role="img" aria-label="World dot map of every site used: Taiwan training data, 15 zero-shot test sites in Asia, Australia and the Americas, African case reports, African soil surveys, and 18 West African prediction sites"></svg></div>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><p class="eyebrow">How the data becomes a model</p></div>
+    <div class="flow">
+      <div class="f"><b>Daily weather</b><span>rain + temperature</span></div><span class="arr">→</span>
+      <div class="f"><b>Soil bucket</b><span>how full, every day</span></div><span class="arr">→</span>
+      <div class="f"><b>185 features</b><span>per region per week</span></div><span class="arr">→</span>
+      <div class="f"><b>+ case labels</b><span>case / no case</span></div><span class="arr">→</span>
+      <div class="f"><b>13 models</b><span>tested on future years</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><p class="eyebrow">Sources</p><h2>Where every number comes from</h2></div>
+    <div class="sources" id="sources"></div>
+  </div>
+</div></section>
+
+<!-- ===================== 03 MODELS ===================== -->
+<section class="page" id="models" aria-labelledby="t2"><div class="wrap">
+  <div class="sechead">
+    <p class="eyebrow">What we built and what we found</p>
+    <h2>12 machine-learning models.<br>1 physics model. One honest scoreboard.</h2>
+  </div>
+  <div class="models" id="modelgrid"></div>
+
+  <div class="card">
+    <div class="sechead"><p class="eyebrow">Test 1 · Taiwan · AUC (0.5 = coin flip)</p>
+      <p class="call">The models scored 0.826. Then we tried to break them.</p></div>
+    <svg id="score" viewBox="0 0 900 360" role="img" aria-label="Bar chart of AUC scores: pooled models 0.826, six constants 0.817, shuffled labels 0.812, lookup table 0.662, within one region 0.643, V-REx 0.606, unseen region 0.481"></svg>
+    <div class="explain" id="explain">Tap a bar.</div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <p class="eyebrow">Test 2 · finding the season · Taiwan</p>
+      <p class="call">Soil finds the peak 2× closer than rainfall</p>
+      <svg id="timing" viewBox="0 0 440 220" role="img" aria-label="Error in weeks when locating the case peak: rainfall 6.07, ERA5-Land soil 3.08, our soil bucket 2.48, NASA POWER soil wetness 1.86"></svg>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Test 3 · zero-shot · 16 African cases</p>
+      <p class="call">African cases land in wet-soil months</p>
+      <svg id="africa" viewBox="0 0 440 220" role="img" aria-label="Wetness percentile of the month each African case occurred: chance 0.50, rainfall 0.62, soil 0.68"></svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sechead"><p class="eyebrow">Test 4 · zero-shot · 15 sites in 9 countries, no local data</p>
+      <p class="call">Outside Taiwan, soil and rainfall both land within about a month</p></div>
+    <svg id="dumb" viewBox="0 0 900 640" role="img" aria-label="Peak timing error in months for 4 Taiwan counties and 15 zero-shot sites, comparing soil bucket, rainfall, and rainfall shifted one month"></svg>
+    <p class="small">Mean error: soil 1.05 months · rainfall 0.88 · rainfall +1 month 0.81. Soil wins 7 of 15. No significant difference (p = 0.56).</p>
+  </div>
+
+  <div class="card">
+    <div class="sechead"><p class="eyebrow">Prediction · 18 West African sites</p>
+      <p class="call">Melioidosis season should peak in weeks 34–37, and get shorter going north</p></div>
+    <svg id="wa" viewBox="0 0 900 560" role="img" aria-label="Predicted soil saturation peak week and saturated window for 18 West African sites ordered north to south"></svg>
+  </div>
+
+  <div class="verdicts">
+    <div class="vd" style="--c:var(--live)"><span class="h">Worked</span><p><b>Soil timing</b> finds the season with zero fitted parameters, and African cases fall in wet-soil months (p = 0.003).</p></div>
+    <div class="vd" style="--c:var(--bad)"><span class="h">Didn't work</span><p><b>Machine learning</b> learned which region it was in, not the weather. Moved to a new region, it scores below a coin flip.</p></div>
+    <div class="vd" style="--c:var(--water)"><span class="h">Next</span><p><b>31 Mali cases</b> from Koutiala have monthly dates. Getting them tests the West Africa prediction directly.</p></div>
+  </div>
+  <p class="foot">Richard Hans · Timothy Jonathan Immanuel · Nunung Nurul Qomariyah — BINUS University, Computational Biology. Burden figures: Limmathurotsakul et al., Nature Microbiology 2016.</p>
+</div></section>
+</main>
+</div>
+<button class="nextbtn" id="prev" aria-label="Previous page"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+<button class="nextbtn" id="next" aria-label="Next page"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>
+<div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+<script>
+const D={"land":["0000002caf007fff00000001800ffc00d800","000003fce7401fff000000020d7ffff06000","00fc0c3f317c0ffb000070009bffffffff00","c1fffffffb0e1fe00003ffafffffffffffff","33fffffffe7c0f01e0079d7fffffffffffff","03ffffffe1460f00001f7fffffffffffffde","00ecffffe0320000001f07fffffffffffc60","00103ffff03f0000030e7fffffffffff01c0","000017ffff7f800007067fffffffffff0180","000007ffff7fc00005bfffffffffffffc100","000001fffffc4000007fffffffffffffc000","000001fffff6200000ffffffffffffff4000","000001ffffff000000fbf3fffffffffe4000","000001fffff0000007c4e07ffffffff8c000","000001ffffe000000780dfffffffff708000","000001ffffc0000007025fffffffff108000","000000ffffc0000003f825ffffffff170000","0000003fff00000007fc43ffffffff800000","0000003ffb00000007fffff7ffffff800000","0000001fc10000001ffffdf3ffffff800000","00000007804000001ffffdf81fffff000000","00000003808000003ffffeff0ffffc000000","00000003cc6000003ffffe7f03e3e0000000","00000000f80000003fffff7e03c3e0000000","000000001e0000003fffffb80380f0000000","00000000020800003fffffc0038070600000","00000000003f00001ffffff8010000000000","0000000000ff80001ffffff0008080200000","00000000003ff000051ffff0000143800000","00000000007ff000000fffe00000c7000000","0000000000fff800000fffc00000cf800000","0000000000fffe00000fff80000066818800","0000000000ffffc00007ff00000020c1e000","00000000007fffe00003ff0000001c00e000","00000000007fffc00003ff00000000800000","00000000003fff800003ff80000000064000","00000000003fff800007ff880000001e6000","00000000000fff800007ff300000007f6000","00000000000fff000003fc30000000fff000","00000000000fff000003fe30000003fff800","00000000000ff8000003fc20000003fff800","00000000000ff8000001fc00000003fffc00","00000000000ff0000001f800000003fffc00","00000000000ff0000000f000000001e3f800","00000000000f80000000000000000101f800","00000000001fc00000000000000000007002","00000000001f000000000000000000000000","00000000001e000000000000000000001004","00000000001c000000000000000000000018","00000000001c000000000000000000000000","000000000018000000000000000000000000","000000000018000000000000000000000000","00000000000c000000000000000000000000"],"pts":[{"n":"Taiwan \u00b7 6 regions + 4 counties","la":23.4,"lo":120.6,"t":"train"},{"n":"Singapore","la":1.35,"lo":103.82,"t":"zs"},{"n":"Udupi","la":13.35,"lo":74.79,"t":"zs"},{"n":"Madurai","la":9.93,"lo":78.12,"t":"zs"},{"n":"Ha Tinh","la":18.34,"lo":105.9,"t":"zs"},{"n":"Panama","la":8.98,"lo":-79.52,"t":"zs"},{"n":"Darwin / Top End NT","la":-12.46,"lo":130.84,"t":"zs"},{"n":"Townsville region","la":-19.26,"lo":146.82,"t":"zs"},{"n":"Far North Queensland","la":-16.92,"lo":145.77,"t":"zs"},{"n":"Nakhon Phanom province","la":17.39,"lo":104.78,"t":"zs"},{"n":"Kelantan","la":6.12,"lo":102.24,"t":"zs"},{"n":"Odisha state","la":20.25,"lo":85.82,"t":"zs"},{"n":"Vellore","la":12.92,"lo":79.13,"t":"zs"},{"n":"Hainan province","la":20.02,"lo":110.35,"t":"zs"},{"n":"Kota Kinabalu","la":5.96,"lo":116.08,"t":"zs"},{"n":"Cear\u00e1 state","la":-3.73,"lo":-38.53,"t":"zs"},{"n":"Mali: Koutiala","la":12.39,"lo":-5.47,"t":"afcase"},{"n":"Nigeria: Sagamu City","la":6.84,"lo":3.65,"t":"afcase"},{"n":"Ghana: Bolgatanga","la":10.79,"lo":-0.85,"t":"afcase"},{"n":"Niger: Niamey (slaughterhouse)","la":13.51,"lo":2.11,"t":"afcase"},{"n":"Gabon: Lambarene","la":-0.7,"lo":10.24,"t":"afcase"},{"n":"Kenya: Kilifi","la":-3.63,"lo":39.85,"t":"afcase"},{"n":"Malawi: Shire Valley village near Mala","la":-15.79,"lo":35.0,"t":"afcase"},{"n":"Tanzania: Moshi","la":-3.35,"lo":37.34,"t":"afcase"},{"n":"South Africa: Pietermaritzburg","la":-29.6,"lo":30.38,"t":"afcase"},{"n":"South Africa: Bochum","la":-23.27,"lo":29.12,"t":"afcase"},{"n":"Namibia: Kharas Region (southern Namibi","la":-26.58,"lo":18.14,"t":"afcase"},{"n":"South Africa: Pretoria","la":-25.75,"lo":28.19,"t":"afcase"},{"n":"South Africa: Groot Marico district","la":-25.6,"lo":26.41,"t":"afcase"},{"n":"Mozambique: Beira","la":-19.84,"lo":34.84,"t":"afcase"},{"n":"Madagascar: Mahajanga (Majunga)","la":-15.72,"lo":46.32,"t":"afcase"},{"n":"Reunion: Reunion Island (nosocomial","la":-20.88,"lo":55.45,"t":"afcase"},{"n":"Mauritius: Port Louis","la":-20.16,"lo":57.5,"t":"afcase"},{"n":"Reunion: Saint-Pierre","la":-21.34,"lo":55.48,"t":"afcase"},{"n":"Seychelles: Victoria","la":-4.62,"lo":55.45,"t":"afcase"},{"n":"Mayotte: Mamoudzou","la":-12.78,"lo":45.23,"t":"afcase"},{"n":"Nigeria: Birnin Kebbi, Kebbi State (ric","la":12.45,"lo":4.2,"t":"env"},{"n":"Nigeria: Abakaliki, Ebonyi State (rice ","la":6.32,"lo":8.11,"t":"env"},{"n":"Nigeria: Nenwe, Enugu State (rice field","la":6.0,"lo":7.6,"t":"env"},{"n":"Nigeria: Lufoko, Ogun State (rice field","la":7.15,"lo":3.35,"t":"env"},{"n":"Sierra Leone: Rochain, Tonkolili District (r","la":8.41,"lo":-11.85,"t":"env"},{"n":"Sierra Leone: Matamp, Tonkolili District (ri","la":8.54,"lo":-11.94,"t":"env"},{"n":"Sierra Leone: Yele, Mabara, Makonkorie, Maye","la":8.45,"lo":-11.9,"t":"env"},{"n":"Gabon: Lambarene, Albert Schweitzer H","la":-0.6779,"lo":10.2305,"t":"env"},{"n":"Gabon: Makouke (cattle ranch, ferrals","la":-0.4752,"lo":10.4096,"t":"env"},{"n":"Gabon: Lambarene, Adiwa (next to a sc","la":-0.685,"lo":10.2288,"t":"env"},{"n":"Gabon: Lambarene, Adouma (riverbed dr","la":-0.6806,"lo":10.2254,"t":"env"},{"n":"Gabon: Lambarene, Petit Paris 3 (catt","la":-0.7112,"lo":10.2557,"t":"env"},{"n":"Gabon: Fougamou (savannah, grassland)","la":-1.3112,"lo":10.6207,"t":"env"},{"n":"Gabon: Massika II (football pitch, fe","la":-0.678,"lo":10.2309,"t":"env"},{"n":"Gabon: Mouila (rice paddy, gleysol)","la":-1.8577,"lo":11.0438,"t":"env"},{"n":"Madagascar: yard of human case #10 and a f","la":-15.72,"lo":46.32,"t":"env"},{"n":"Madagascar: zoo and a pig farm","la":-18.88,"lo":47.51,"t":"env"},{"n":"Niger: soil along the pig-transport r","la":13.51,"lo":2.11,"t":"env"},{"n":"Cote d'Ivoire: pig farm, Abidjan","la":5.36,"lo":-4.01,"t":"env"},{"n":"Cameroon: Mape Basin","la":5.1,"lo":11.2,"t":"env"},{"n":"Uganda: Budo, Buwate, Katabi and Lusan","la":0.32,"lo":32.58,"t":"env"},{"n":"Gabon: Lambarene area schoolchildren ","la":-0.7,"lo":10.24,"t":"env"},{"n":"Tanzania: Kilimanjaro Christian Medical ","la":-3.35,"lo":37.34,"t":"env"},{"n":"Seychelles: Mahe","la":-4.62,"lo":55.45,"t":"env"},{"n":"Abidjan","la":5.36,"lo":-4.01,"t":"pred","pk":28.2,"rk":23.8,"win":"13-50"},{"n":"Kumasi Ghana","la":6.69,"lo":-1.62,"t":"pred","pk":31.7,"rk":29.5,"win":"17-48"},{"n":"Ibadan","la":7.38,"lo":3.95,"t":"pred","pk":32.2,"rk":30.7,"win":"18-46"},{"n":"Tonkolili SL","la":8.45,"lo":-11.9,"t":"pred","pk":34.9,"rk":31.6,"win":"23-46"},{"n":"Tamale Ghana","la":9.4,"lo":-0.85,"t":"pred","pk":33.3,"rk":30.5,"win":"26-43"},{"n":"Korhogo","la":9.46,"lo":-5.63,"t":"pred","pk":33.6,"rk":30.3,"win":"28-43"},{"n":"Kara Togo","la":9.55,"lo":1.19,"t":"pred","pk":32.9,"rk":30.2,"win":"25-43"},{"n":"Bobo-Dioulasso","la":11.18,"lo":-4.3,"t":"pred","pk":33.4,"rk":30.4,"win":"26-42"},{"n":"Sikasso","la":11.32,"lo":-5.67,"t":"pred","pk":33.9,"rk":30.6,"win":"27-41"},{"n":"Kano","la":12.0,"lo":8.52,"t":"pred","pk":34.4,"rk":30.9,"win":"33-37"},{"n":"Ndjamena","la":12.13,"lo":15.06,"t":"pred","pk":35.1,"rk":31.5,"win":"32-38"},{"n":"Ouagadougou","la":12.37,"lo":-1.52,"t":"pred","pk":34.1,"rk":30.9,"win":"29-40"},{"n":"Koutiala","la":12.39,"lo":-5.47,"t":"pred","pk":33.9,"rk":30.7,"win":"28-40"},{"n":"Bamako","la":12.64,"lo":-8.0,"t":"pred","pk":34.2,"rk":31.1,"win":"27-40"},{"n":"Segou","la":13.43,"lo":-6.26,"t":"pred","pk":34.7,"rk":31.2,"win":"30-39"},{"n":"Banjul","la":13.45,"lo":-16.58,"t":"pred","pk":38.5,"rk":33.7,"win":"30-44"},{"n":"Niamey","la":13.51,"lo":2.11,"t":"pred","pk":34.6,"rk":30.9,"win":"32-37"},{"n":"Mopti","la":14.49,"lo":-4.2,"t":"pred","pk":34.8,"rk":31.3,"win":"32-38"}],"tim":[{"s":"Kaohsiung","g":"tw","soil":0.15,"rain":1.19,"lag":0.19},{"s":"Tainan","g":"tw","soil":0.03,"rain":0.8,"lag":0.2},{"s":"Pingtung","g":"tw","soil":0.59,"rain":1.57,"lag":0.57},{"s":"Taichung","g":"tw","soil":1.48,"rain":1.95,"lag":0.95},{"s":"Singapore","g":"zs","soil":1.69,"rain":0.57,"lag":1.57},{"s":"Udupi","g":"zs","soil":0.91,"rain":0.24,"lag":0.76},{"s":"Madurai","g":"zs","soil":0.13,"rain":1.24,"lag":0.24},{"s":"Ha Tinh","g":"zs","soil":1.29,"rain":0.83,"lag":0.17},{"s":"Panama","g":"zs","soil":0.06,"rain":0.69,"lag":0.31},{"s":"Darwin","g":"zs","soil":1.09,"rain":0.41,"lag":1.41},{"s":"Townsville","g":"zs","soil":0.66,"rain":0.78,"lag":0.22},{"s":"Far North Queensland","g":"zs","soil":1.84,"rain":0.16,"lag":1.16},{"s":"Nakhon Phanom","g":"zs","soil":0.03,"rain":0.72,"lag":0.28},{"s":"Kelantan","g":"zs","soil":3.08,"rain":1.61,"lag":0.61},{"s":"Odisha","g":"zs","soil":0.52,"rain":1.35,"lag":0.35},{"s":"Vellore","g":"zs","soil":0.88,"rain":1.8,"lag":0.8},{"s":"Hainan","g":"zs","soil":0.14,"rain":0.66,"lag":0.34},{"s":"Kota Kinabalu","g":"zs","soil":2.26,"rain":2.01,"lag":3.01},{"s":"Cear\u00e1","g":"zs","soil":1.14,"rain":0.08,"lag":0.92}],"wa":[{"s":"Mopti","la":14.49,"pk":34.8,"rk":31.3,"a":32,"b":38},{"s":"Niamey","la":13.51,"pk":34.6,"rk":30.9,"a":32,"b":37},{"s":"Banjul","la":13.45,"pk":38.5,"rk":33.7,"a":30,"b":44},{"s":"Segou","la":13.43,"pk":34.7,"rk":31.2,"a":30,"b":39},{"s":"Bamako","la":12.64,"pk":34.2,"rk":31.1,"a":27,"b":40},{"s":"Koutiala","la":12.39,"pk":33.9,"rk":30.7,"a":28,"b":40},{"s":"Ouagadougou","la":12.37,"pk":34.1,"rk":30.9,"a":29,"b":40},{"s":"Ndjamena","la":12.13,"pk":35.1,"rk":31.5,"a":32,"b":38},{"s":"Kano","la":12.0,"pk":34.4,"rk":30.9,"a":33,"b":37},{"s":"Sikasso","la":11.32,"pk":33.9,"rk":30.6,"a":27,"b":41},{"s":"Bobo-Dioulasso","la":11.18,"pk":33.4,"rk":30.4,"a":26,"b":42},{"s":"Kara Togo","la":9.55,"pk":32.9,"rk":30.2,"a":25,"b":43},{"s":"Korhogo","la":9.46,"pk":33.6,"rk":30.3,"a":28,"b":43},{"s":"Tamale Ghana","la":9.4,"pk":33.3,"rk":30.5,"a":26,"b":43},{"s":"Tonkolili SL","la":8.45,"pk":34.9,"rk":31.6,"a":23,"b":46},{"s":"Ibadan","la":7.38,"pk":32.2,"rk":30.7,"a":18,"b":46},{"s":"Kumasi Ghana","la":6.69,"pk":31.7,"rk":29.5,"a":17,"b":48},{"s":"Abidjan","la":5.36,"pk":28.2,"rk":23.8,"a":13,"b":50}]};
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- swipe navigation ---------- */
+const track=document.getElementById("track"),pages=[...document.querySelectorAll(".page")],tabs=[...document.querySelectorAll(".tabs button")],dots=[...document.querySelectorAll(".dots span")];
+const ids=pages.map(p=>p.id);let cur=0;
+function mark(i){cur=i;tabs.forEach((t,j)=>t.setAttribute("aria-selected",j===i));dots.forEach((d,j)=>d.classList.toggle("on",j===i));
+  document.getElementById("prev").disabled=i===0;document.getElementById("next").disabled=i===pages.length-1;
+  if(location.hash.slice(1)!==ids[i]){try{history.replaceState(null,"","#"+ids[i])}catch(e){}}}
+function go(i,smooth=true){i=Math.max(0,Math.min(pages.length-1,i));track.scrollTo({left:i*track.clientWidth,behavior:smooth&&!reduce?"smooth":"auto"});mark(i)}
+let st;track.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==cur)mark(i)},80)},{passive:true});
+tabs.forEach(t=>t.addEventListener("click",()=>go(+t.dataset.i)));
+document.getElementById("prev").onclick=()=>go(cur-1);document.getElementById("next").onclick=()=>go(cur+1);
+addEventListener("keydown",e=>{if(e.target.matches("input"))return;if(e.key==="ArrowRight")go(cur+1);if(e.key==="ArrowLeft")go(cur-1)});
+function fromHash(){const i=ids.indexOf(location.hash.slice(1));go(i<0?0:i,false)}
+addEventListener("hashchange",fromHash);addEventListener("resize",()=>go(cur,false));
+requestAnimationFrame(fromHash);
+
+/* ---------- microscope ---------- */
+(function(){const cv=document.getElementById("scope"),cx=cv.getContext("2d");let W,H,rods=[];
+  function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+  size();new ResizeObserver(size).observe(cv);
+  for(let i=0;i<38;i++)rods.push({x:Math.random(),y:Math.random(),a:Math.random()*Math.PI,s:.7+Math.random()*.6,vx:(Math.random()-.5)*.0006,vy:(Math.random()-.5)*.0006,va:(Math.random()-.5)*.004});
+  function draw(){const c=css("--stain");cx.clearRect(0,0,W,H);
+    for(const r of rods){const L=26*r.s*(W/440),T=9*r.s*(W/440);cx.save();cx.translate(r.x*W,r.y*H);cx.rotate(r.a);
+      cx.globalAlpha=.28;cx.fillStyle=c;cx.beginPath();cx.roundRect(-L/2,-T/2,L,T,T/2);cx.fill();
+      cx.globalAlpha=.95;cx.beginPath();cx.arc(-L/2+T*.55,0,T*.38,0,7);cx.arc(L/2-T*.55,0,T*.38,0,7);cx.fill();cx.restore();
+      r.x+=r.vx;r.y+=r.vy;r.a+=r.va;if(r.x<-.05)r.x=1.05;if(r.x>1.05)r.x=-.05;if(r.y<-.05)r.y=1.05;if(r.y>1.05)r.y=-.05}
+    if(!reduce)requestAnimationFrame(draw)}
+  draw()})();
+
+/* ---------- timeline ---------- */
+const TL=[["1911","First described","Whitmore and Krishnaswami find a glanders-like disease in Rangoon, Burma."],
+["1921","Named","Stanton and Fletcher call it melioidosis, Greek for “like a distemper of asses”."],
+["1966","The Vietnam time bomb","Infections surface years after soldiers come home. 343 US cases, 1967–73."],
+["1992","Renamed","The bacterium gets its current name, Burkholderia pseudomallei."],
+["2005","Typhoon Haitang","40 cases in southern Taiwan in the weeks after the July storm.",1],
+["2016","Counted worldwide","First global estimate: 165,000 cases and 89,000 deaths a year."],
+["2022","Found in the US","Detected in soil on the Mississippi Gulf Coast."],
+["2025","West Africa","31 children with melioidosis reported from Koutiala, Mali.",1]];
+document.getElementById("tl").innerHTML=TL.map(e=>`<div class="ev${e[3]?" hl":""}"><span class="y ${e[3]?"c-stain":""}">${e[0]}</span><span class="w">${e[1]}</span><p>${e[2]}</p></div>`).join("");
+
+/* ---------- bucket simulator ---------- */
+(function(){const g=document.getElementById("bugs"),bugs=[];let start=.15;
+  for(let i=0;i<9;i++){const x=95+i*46,b=el("g",{style:"transition:transform 1s cubic-bezier(.3,.7,.3,1)"},g);
+    el("rect",{x:x-14,y:244,width:28,height:10,rx:5,fill:"var(--stain)",opacity:".45"},b);el("circle",{cx:x-9,cy:249,r:3.4,fill:"var(--stain)"},b);el("circle",{cx:x+9,cy:249,r:3.4,fill:"var(--stain)"},b);bugs.push(b)}
+  const rain=document.getElementById("rain"),w=document.getElementById("water");
+  function upd(){const mm=+rain.value,lv=Math.min(start+mm/150,1);document.getElementById("rainv").textContent=mm+" mm";
+    w.setAttribute("y",270-230*lv);w.setAttribute("height",230*lv);document.getElementById("pct").textContent=Math.round(lv*100)+"% full";
+    const up=lv>=.8;bugs.forEach((b,i)=>b.style.transform=up?`translateY(${-170-(i%3)*12}px)`:"translateY(0)");
+    const v=document.getElementById("verdict");v.textContent=up?"Saturated. Bacteria reach the surface.":"Soil soaks it up. Bacteria stay deep.";v.style.color=up?"var(--stain)":"var(--live)"}
+  function setS(s){start=s;document.getElementById("dry").setAttribute("aria-pressed",s<.5);document.getElementById("wet").setAttribute("aria-pressed",s>.5);upd()}
+  document.getElementById("dry").onclick=()=>setS(.15);document.getElementById("wet").onclick=()=>setS(.7);rain.oninput=upd;upd()})();
+
+/* ---------- map ---------- */
+const GROUPS=[["train","Taiwan · training","var(--soil)"],["zs","Zero-shot test sites","var(--water)"],["afcase","African case reports","var(--stain)"],["env","African soil & blood surveys","var(--live)"],["pred","West Africa predictions","var(--fg)"]];
+(function(){const svg=document.getElementById("map"),R0=9,H=410;svg.setAttribute("viewBox",`0 0 1440 ${H}`);
+  const lg=el("g",{},svg);
+  D.land.forEach((hex,i)=>{if(i<R0||i>49)return;const bits=BigInt("0x"+hex).toString(2).padStart(144,"0");
+    for(let j=0;j<144;j++)if(bits[j]==="1")el("circle",{cx:j*10+5,cy:(i-R0)*10+5,r:3.3,fill:"var(--dot)"},lg)});
+  const P=(la,lo)=>[(lo+180)/2.5*10+5,(75-la)/2.5*10-R0*10+5];
+  const layers={},tip=document.getElementById("tip"),box=svg.closest(".mapbox");
+  for(const [k,,c] of GROUPS)layers[k]=el("g",{},svg);
+  for(const p of D.pts){const [x,y]=P(p.la,p.lo),g=layers[p.t];let m;
+    if(p.t==="train"){el("circle",{cx:x,cy:y,r:20,fill:"none",stroke:"var(--soil)","stroke-width":2,opacity:.5},g);m=el("circle",{cx:x,cy:y,r:9,fill:"var(--soil)"},g)}
+    else if(p.t==="pred")m=el("circle",{cx:x,cy:y,r:5.5,fill:"var(--bg)",stroke:"var(--fg)","stroke-width":2},g);
+    else m=el("circle",{cx:x,cy:y,r:p.t==="zs"?7:5.5,fill:GROUPS.find(q=>q[0]===p.t)[2],stroke:"var(--surface)","stroke-width":1.5},g);
+    m.style.cursor="pointer";const label=p.t==="pred"?`${p.n} · soil peak week ${p.pk}`:p.n;
+    const show=()=>{const r=m.getBoundingClientRect(),b=box.getBoundingClientRect();tip.textContent=label;tip.style.left=(r.left+r.width/2-b.left)+"px";tip.style.top=(r.top-b.top)+"px";tip.style.opacity=1};
+    m.addEventListener("mouseenter",show);m.addEventListener("click",show);m.addEventListener("mouseleave",()=>tip.style.opacity=0)}
+  const leg=document.getElementById("legend");
+  GROUPS.forEach(([k,name,c])=>{const n=D.pts.filter(p=>p.t===k).length,b=document.createElement("button");b.className="chip";b.type="button";b.setAttribute("aria-pressed","true");
+    b.innerHTML=`<i style="background:${k==="pred"?"transparent":c};${k==="pred"?"border:2px solid var(--fg)":""}"></i>${name} <span class="num" style="color:var(--muted)">${k==="train"?"10":n}</span>`;
+    b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);layers[k].style.display=on?"":"none"};leg.appendChild(b)})})();
+
+/* ---------- sources ---------- */
+const SRC=[["Cases","925","Taiwan CDC · NIDSS","Weekly cases (disease 025) by region, 2012–2025","https://nidss.cdc.gov.tw/"],
+["Cases","575","Taiwan CDC open data","Onset date and township, 2003–2019","https://od.cdc.gov.tw/eic/Weekly_Age_County_Gender_025.csv"],
+["Weather","67","NASA POWER","Daily rain and temperature at every site, 2002–2025","https://power.larc.nasa.gov/"],
+["Soil","4","ERA5-Land","Soil moisture at 4 depths, 14 sites","https://open-meteo.com/"],
+["Soil","3","NASA POWER soil wetness","Surface, root-zone and full-profile wetness","https://power.larc.nasa.gov/"],
+["Soil","14","SoilGrids 2.0","Clay and sand content per site","https://soilgrids.org/"],
+["Cases","475","Singapore MOH","Weekly notifications, 2012–2022","https://data.gov.sg/datasets/d_ca168b2cb763640d72c4600a68f9909e/view"],
+["Papers","35","Published case series","India, Thailand, Australia, Malaysia, China, Vietnam, Brazil, Panama","https://europepmc.org/"],
+["Papers","82","African case reports","25 countries · 16 cases with a month","https://doi.org/10.3390/tropicalmed3020062"],
+["Surveys","39","African soil & serology","Nigeria, Gabon, Uganda, Sierra Leone, Ghana","https://doi.org/10.3201/eid2905.221138"]];
+const pc={Cases:"var(--soil)",Weather:"var(--water)",Soil:"var(--live)",Papers:"var(--stain)",Surveys:"var(--live)"};
+document.getElementById("sources").innerHTML=SRC.map(s=>`<div class="src"><div class="top"><span class="pill" style="color:${pc[s[0]]}">${s[0]}</span><span class="n num">${s[1]}</span></div><h3>${s[2]}</h3><p class="w">${s[3]}</p><a href="${s[4]}" target="_blank" rel="noopener">${new URL(s[4]).hostname.replace("www.","")} ↗</a></div>`).join("");
+
+/* ---------- model grid ---------- */
+const MG=[["Classic",["Logistic regression","Elastic net","SVM"]],["Tree ensembles",["Random forest","Gradient boosting","XGBoost","LightGBM"]],["Neural",["MLP"]],["Domain generalisation",["ERM","GroupDRO","IRMv1","V-REx"]],["Physics · 0 fitted",["Soil bucket"]]];
+document.getElementById("modelgrid").innerHTML=MG.map((g,i)=>`<div class="mg${i===4?" phys":""}"><span class="h">${g[0]}</span><ul>${g[1].map(m=>`<li>${m}</li>`).join("")}</ul></div>`).join("");
+
+/* ---------- chart helpers ---------- */
+function hbars(svg,rows,{x0,x1,lo,hi,rowH,top,fmt,ticks,ref,refLabel}){
+  const X=v=>x0+(v-lo)/(hi-lo)*(x1-x0),g=el("g",{class:"grid"},svg);
+  ticks.forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:top-6,y2:top+rows.length*rowH},g);el("text",{x:X(t),y:top+rows.length*rowH+18,"text-anchor":"middle",class:"ax"},svg,fmt(t))});
+  const out=rows.map((r,i)=>{const y=top+i*rowH,row=el("g",{class:"bar-row"},svg);
+    el("rect",{class:"hit",x:0,y:y,width:x1+50,height:rowH,fill:"transparent",rx:8},row);
+    el("text",{x:x0-14,y:y+rowH/2+4,"text-anchor":"end",class:"lb"},row,r.label);
+    el("rect",{x:X(lo),y:y+rowH*.22,width:Math.max(2,X(r.v)-X(lo)),height:rowH*.56,rx:5,fill:r.c},row);
+    el("text",{x:X(r.v)+8,y:y+rowH/2+4,class:"vl",fill:r.c},row,fmt(r.v));return row});
+  if(ref!=null){el("line",{x1:X(ref),x2:X(ref),y1:top-14,y2:top+rows.length*rowH,stroke:"var(--fg)","stroke-width":1.5,"stroke-dasharray":"4 4"},svg);
+    el("text",{x:X(ref)+5,y:top-16,class:"lbm"},svg,refLabel)}
+  return out}
+
+/* score */
+const SC=[["8 models, all regions pooled",.826,"var(--water)","Eight models trained on all six Taiwan regions together. This is the number most papers would publish."],
+["6 numbers, no weather",.817,"var(--stain)","We replaced all 185 weather features with one number per region. Almost the same score."],
+["Same model, cases shuffled",.812,"var(--stain)","We scrambled which weeks had cases inside each region. A real weather model should collapse to 0.5. It barely moved."],
+["Seasonal lookup table",.662,"var(--soil)","No machine learning: how often each region had a case in each week of past years. Nothing beat it."],
+["Ranking weeks in one region",.643,"var(--water)","The honest test. Inside one region, the models fall below the lookup table."],
+["V-REx · best 2024–25 method",.606,"var(--water)","Best of four domain-generalisation methods. It repairs the worst region but still loses to the table."],
+["Moved to an unseen region",.481,"var(--bad)","Trained on other regions, tested on Central Taiwan. Worse than a coin flip."]];
+(function(){const svg=document.getElementById("score");
+  const rows=hbars(svg,SC.map(s=>({label:s[0],v:s[1],c:s[2]})),{x0:250,x1:830,lo:.4,hi:.9,rowH:44,top:24,fmt:v=>v.toFixed(2).replace(/^0/,""),ticks:[.4,.5,.6,.7,.8,.9],ref:.5,refLabel:"coin flip"});
+  const ex=document.getElementById("explain");
+  rows.forEach((r,i)=>{r.addEventListener("click",()=>{ex.innerHTML=`<b style="color:var(--fg)">${SC[i][1].toFixed(3)}</b> · ${SC[i][3]}`;ex.style.borderColor=SC[i][2]})});
+  ex.innerHTML=`<b style="color:var(--fg)">0.826</b> · ${SC[0][3]}`})();
+
+/* timing (weeks) */
+hbars(document.getElementById("timing"),[{label:"Rainfall",v:6.07,c:"var(--stain)"},{label:"ERA5-Land soil",v:3.08,c:"var(--soil)"},{label:"Our soil bucket",v:2.48,c:"var(--live)"},{label:"NASA soil wetness",v:1.86,c:"var(--soil)"}],
+  {x0:150,x1:390,lo:0,hi:7,rowH:44,top:14,fmt:v=>v%1?v.toFixed(1)+" wk":v+"",ticks:[0,2,4,6]});
+el("text",{x:150,y:214,class:"lbm"},document.getElementById("timing"),"weeks off from the real case peak · shorter is better");
+
+/* africa */
+hbars(document.getElementById("africa"),[{label:"Random month",v:.5,c:"var(--faint)"},{label:"Rainfall",v:.62,c:"var(--stain)"},{label:"Soil wetness",v:.68,c:"var(--live)"}],
+  {x0:130,x1:380,lo:0,hi:1,rowH:50,top:24,fmt:v=>v.toFixed(2),ticks:[0,.25,.5,.75,1]});
+(function(){const s=document.getElementById("africa");el("text",{x:130,y:214,class:"lbm"},s,"how wet the case month was · p = 0.003 soil, 0.03 rain")})();
+
+/* dumbbell */
+(function(){const svg=document.getElementById("dumb"),x0=230,x1=860,top=60,rh=29,X=v=>x0+v/3.2*(x1-x0),g=el("g",{class:"grid"},svg);
+  const n=D.tim.length;[0,.5,1,1.5,2,2.5,3].forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:top-8,y2:top+n*rh},g);el("text",{x:X(t),y:top+n*rh+20,"text-anchor":"middle",class:"ax"},svg,t+" mo")});
+  const L=[["soil bucket","var(--live)","c"],["rainfall","var(--stain)","s"],["rainfall +1 month","var(--faint)","x"]];
+  L.forEach((l,i)=>{const lx=x0+i*190;mk(l[2],lx,24,l[1]);el("text",{x:lx+14,y:28,class:"lbm"},svg,l[0])});
+  function mk(t,x,y,c,p=svg){if(t==="c")return el("circle",{cx:x,cy:y,r:7,fill:c},p);if(t==="s")return el("rect",{x:x-6,y:y-6,width:12,height:12,rx:2,fill:c},p);
+    const q=el("g",{stroke:c,"stroke-width":2.4,"stroke-linecap":"round"},p);el("line",{x1:x-5,y1:y-5,x2:x+5,y2:y+5},q);el("line",{x1:x-5,y1:y+5,x2:x+5,y2:y-5},q);return q}
+  D.tim.forEach((r,i)=>{const y=top+i*rh+rh/2,row=el("g",{},svg);el("title",{},row,`${r.s}: soil ${r.soil} · rain ${r.rain} · rain+1 ${r.lag} months`);
+    el("text",{x:x0-14,y:y+4,"text-anchor":"end",class:"lb"},row,r.s);
+    el("line",{x1:X(r.soil),x2:X(r.rain),y1:y,y2:y,stroke:"var(--line)","stroke-width":3},row);
+    mk("x",X(r.lag),y,"var(--faint)",row);mk("s",X(r.rain),y,"var(--stain)",row);mk("c",X(r.soil),y,"var(--live)",row)});
+  const nt=D.tim.filter(r=>r.g==="tw").length,sy=top+nt*rh;
+  el("line",{x1:20,x2:x1,y1:sy,y2:sy,stroke:"var(--fg)","stroke-width":1,"stroke-dasharray":"3 4",opacity:.5},svg);
+  el("text",{x:20,y:top+10,class:"vl",fill:"var(--soil)"},svg,"TAIWAN");el("text",{x:20,y:sy+20,class:"vl",fill:"var(--water)"},svg,"ZERO-SHOT")})();
+
+/* west africa */
+(function(){const svg=document.getElementById("wa"),x0=200,x1=880,top=58,rh=26,lo=10,hi=52,X=w=>x0+(w-lo)/(hi-lo)*(x1-x0),n=D.wa.length,g=el("g",{class:"grid"},svg);
+  el("rect",{x:X(34),y:top-8,width:X(37)-X(34),height:n*rh+8,fill:"var(--stain)",opacity:.16},svg);
+  el("text",{x:X(35.5),y:top+n*rh+38,"text-anchor":"middle",class:"vl",fill:"var(--stain)"},svg,"wk 34–37");
+  [10,20,30,40,50].forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:top-8,y2:top+n*rh},g);el("text",{x:X(t),y:top+n*rh+20,"text-anchor":"middle",class:"ax"},svg,"wk "+t)});
+  const lx=[x0,x0+190,x0+340];
+  el("rect",{x:lx[0],y:18,width:26,height:10,rx:5,fill:"var(--water)",opacity:.35},svg);el("text",{x:lx[0]+34,y:28,class:"lbm"},svg,"soil saturated");
+  el("circle",{cx:lx[1]+6,cy:23,r:6,fill:"var(--live)"},svg);el("text",{x:lx[1]+18,y:28,class:"lbm"},svg,"soil peak");
+  el("rect",{x:lx[2],y:17,width:11,height:11,rx:2,fill:"var(--stain)"},svg);el("text",{x:lx[2]+18,y:28,class:"lbm"},svg,"rain peak");
+  D.wa.forEach((r,i)=>{const y=top+i*rh+rh/2,row=el("g",{},svg);el("title",{},row,`${r.s}: soil peak week ${r.pk}, rain peak week ${r.rk}, saturated weeks ${r.a}–${r.b}`);
+    el("text",{x:x0-14,y:y+4,"text-anchor":"end",class:"lb"},row,r.s);el("text",{x:x0-14,y:y+4,"text-anchor":"start",class:"ax",dx:-x0+30},row,"");
+    el("rect",{x:X(r.a),y:y-6,width:X(r.b)-X(r.a),height:12,rx:6,fill:"var(--water)",opacity:.35},row);
+    el("rect",{x:X(r.rk)-5,y:y-5,width:10,height:10,rx:2,fill:"var(--stain)"},row);el("circle",{cx:X(r.pk),cy:y,r:6,fill:"var(--live)"},row)});
+  el("text",{x:20,y:top+8,class:"vl",fill:"var(--muted)"},svg,"↑ NORTH");el("text",{x:20,y:top+n*rh-4,class:"vl",fill:"var(--muted)"},svg,"↓ COAST")})();
+</script>
+</body></html>

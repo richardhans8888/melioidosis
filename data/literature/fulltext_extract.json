@@ -1,0 +1,247 @@
+{
+"tabs": [
+{
+"pmcid": "PMC7991756",
+"title": "Melioidosis in a Tertiary Care Center from South India: A 5-year Experience",
+"caption": "Demography, clinical course, and outcome of 35 culture-proven cases",
+"months": 10
+},
+{
+"pmcid": "PMC5536671",
+"title": "Neuromelioidosis: a series of seven cases in Hainan province, China",
+"caption": "Neuromelioidosis imaging manifestations.",
+"months": 9
+},
+{
+"pmcid": "PMC9283100",
+"title": "Environmental Factors Associated With Soil Prevalence of the Melioidosis Pathogen  Burkholderia pseudomallei : A Longitu",
+"caption": "Characteristics of soil sampling sites, time of sampling and number of samples collected for the detection of  Burkholderia pseudomallei.",
+"months": 8
+},
+{
+"pmcid": "PMC4889735",
+"title": "Investigation of Recurrent Melioidosis in Lao People's Democratic Republic by Multilocus Sequence Typing",
+"caption": "Sample and clinical information for the nine patients with recurrent melioidosis",
+"months": 8
+},
+{
+"pmcid": "PMC12585969",
+"title": "Flood-associated disease outbreaks and transmission in Southeast Asia Infectious disease outbreaks in the wake of natura",
+"caption": "Flood-related disease outbreaks in AMS between January 2024 to September 2025.",
+"months": 9
+},
+{
+"pmcid": "PMC11121278",
+"title": "Exploring the Relationship between Melioidosis Morbidity Rate and Local Environmental Indicators Using Remotely Sensed D",
+"caption": "Global Moran’s  I  of melioidosis morbidity rate per month.",
+"months": 12
+},
+{
+"pmcid": "PMC11121278",
+"title": "Exploring the Relationship between Melioidosis Morbidity Rate and Local Environmental Indicators Using Remotely Sensed D",
+"caption": "Median of generalised geographically weighted Poisson regression (GWPR) coefficient estimates per month.",
+"months": 12
+},
+{
+"pmcid": "PMC11121278",
+"title": "Exploring the Relationship between Melioidosis Morbidity Rate and Local Environmental Indicators Using Remotely Sensed D",
+"caption": "Measures of goodness-of-fit and Moran’s  I  statistics for residuals of GWPR per month.",
+"months": 12
+},
+{
+"pmcid": "PMC11795095",
+"title": "Unearthing the burden of melioidosis in North India – an emerging threat in a non-endemic region",
+"caption": "Clinical and demographic details of cases reported from 2014–2024.",
+"months": 9
+},
+{
+"pmcid": "PMC6924895",
+"title": "Geographic Distribution and Incidence of Melioidosis, Panama 1 A review of melioidosis cases in the Americas. Melioidosi",
+"caption": "Clinical and epidemiologic characteristics of patients with melioidosis, Panama, 2007–2017*",
+"months": 8
+},
+{
+"pmcid": "PMC5479590",
+"title": "Pediatric melioidosis in Sarawak, Malaysia: Epidemiological, clinical and microbiological characteristics Melioidosis Me",
+"caption": "Clinical and microbiological features of 11 patients whose  B .  pseudomallei  isolates were available for molecular characterization.",
+"months": 8
+}
+],
+"sents": [
+{
+"pmcid": "PMC11161056",
+"title": "Epidemiology and genetic diversity of  Burkholderia pseudomallei  from Riau Province, Indonesia",
+"s": "In Hainan, China, melioidosis cases peaked in August and September, coinciding with the rainy season, with the peak year being the one with the highest rainfall [ 41 ]."
+},
+{
+"pmcid": "PMC10021467",
+"title": "Risk factors for melioidosis in Udupi District, Karnataka, India, January 2017-July 2018 Decision Letter 0 Author respon",
+"s": "We observed that the majority (66%) of the cases occurred during the rainy session (May-October)."
+},
+{
+"pmcid": "PMC7768392",
+"title": "Melioidosis of the Head and Neck: A Case Series from Eastern India",
+"s": "Majority (7/9, 77.8%) cases occurred during the rainy season (May to September) and were from the rural area (6/9, 66.7%) as has been reported previously [ 3 , 4 ]."
+},
+{
+"pmcid": "PMC12340941",
+"title": "Outbreak of melioidosis in a highly urbanized area Predicted global distribution of  Burkholderia pseudomallei  and burd",
+"s": "Fifteen melioidosis cases, the majority of whom resided in the Sham Shui Po (SSP) district in Hong Kong, were admitted to the hospitals of the same healthcare region from August to October 2022."
+},
+{
+"pmcid": "PMC11279585",
+"title": "The Genomic Epidemiology of Clinical  Burkholderia pseudomallei  Isolates in North Queensland, Australia Human Melioidos",
+"s": "The majority of cases, 111/128 (87%), occurred during the wet season (November–April)."
+},
+{
+"pmcid": "PMC13239667",
+"title": "Hospital‐Based Cross‐Sectional Study of  Burkholderia pseudomallei  Seroreactivity Among Febrile Patients in Northernmos",
+"s": "pseudomallei OPS or Hcp1 ELISA assays, following the liberal and conservative definition, was highest in August (11% and 4.1%)."
+},
+{
+"pmcid": "PMC12675767",
+"title": "Clinical scoring system to differentiate melioidosis from other documented causes of community-acquired bacterial pneumo",
+"s": "In a study that examined seasonal trends in melioidosis cases over 10 years in southern India, 77.4% of cases occurred during the wet season (May–December), with a peak in the monsoon months [ 19 ]."
+},
+{
+"pmcid": "PMC12149414",
+"title": "Neuromelioidosis outbreak in Tamil Nadu, India: an investigation of transmission with genomic insights",
+"s": "16 , 17 While the source of sporadic cases remains undetermined, most cases reported frequent contact with surface water potentially exposing them to increased aerosolization of bacteria or increased bacterial load in ground water during post-monsoon months (July to January)."
+},
+{
+"pmcid": "PMC13532937",
+"title": "Melioidosis in companion animals: Analysis of 45 Australian cases (24 dogs; 21 cats) from 1997 to 2025 and a brief revie",
+"s": "31 The majority of cases in this study were diagnosed during the months of highest rainfall and monsoons in northern Australia (January–March), although six cases were also diagnosed during the dry season (June and July)."
+},
+{
+"pmcid": "PMC7223694",
+"title": "Molecular Characteristics of  Burkholderia pseudomallei  Collected From Humans in Hainan, China",
+"s": "pseudomallei MLST isolate database (as on 20th May 2020), the majority of Chinese isolates grouped into four groups (A–D;"
+},
+{
+"pmcid": "PMC6076299",
+"title": "Climatic drivers of melioidosis in Laos and Cambodia: a 16-year case series analysis Earth, wind, rain, and melioidosis.",
+"s": "Melioidosis cases peaked annually during the rainy season (May–October) in both Laos and Cambodia, and declined during the dry season (November–April;"
+},
+{
+"pmcid": "PMC6086176",
+"title": "Hospitalized Bacteremic Melioidosis in Rural Thailand: 2009–2013",
+"s": "The number of bacteremic melioidosis cases was significantly higher in the rainy season, 304 cases in July–October with a peak in August (19%) compared with the dry season, 121 cases in March–June ( P- value = 0.037)."
+},
+{
+"pmcid": "PMC6086176",
+"title": "Hospitalized Bacteremic Melioidosis in Rural Thailand: 2009–2013",
+"s": "The in-hospital fatality rate among bacteremic melioidosis patients was highest in November at 19% (8/43) compared with the month with the highest number of cases in August 13% (14/106)."
+},
+{
+"pmcid": "PMC6086176",
+"title": "Hospitalized Bacteremic Melioidosis in Rural Thailand: 2009–2013",
+"s": "Although limited by a low number of patients per month, the in-hospital mortality rate was noted to be highest in November during the cool season, which could suggest lower clinician awareness compared with the rainy season and may indicate a need for continued sensitization of clinicians during non-rainy periods of the year when incidence is lower."
+},
+{
+"pmcid": "PMC12766582",
+"title": "Mortality among hospitalized children with melioidosis in Thailand: a retrospective national database analysis (2015–202",
+"s": "Hospital admission numbers were highest each year during July to September, which corresponds to the peak rainfall period in Thailand ( Fig."
+},
+{
+"pmcid": "PMC12766582",
+"title": "Mortality among hospitalized children with melioidosis in Thailand: a retrospective national database analysis (2015–202",
+"s": "10 In support of a climatic influence, our data demonstrated that hospital admission numbers were highest each year during July to September, which corresponds to the peak rainfall period in Thailand."
+},
+{
+"pmcid": "PMC9283100",
+"title": "Environmental Factors Associated With Soil Prevalence of the Melioidosis Pathogen  Burkholderia pseudomallei : A Longitu",
+"s": "As most patients from Udupi and Shimoga provided consent, soil samples were collected from 14 sites in Udupi and 6 sites in Shimoga during the monsoon, post monsoon and summer season from July 2016 to January 2019 ( Figure 2 )."
+},
+{
+"pmcid": "PMC10287989",
+"title": "The effect of climate on melioidosis incidence in Townsville, Australia: a dry tropical region The association of melioi",
+"s": "Incidence of melioidosis cases in relation to total annual rainfall in Townsville, Australia The greatest proportion of monthly cases were identified in February and March with a total of 63 (28%) and 54 (24%) cases respectively."
+},
+{
+"pmcid": "PMC10021965",
+"title": "The seasonality of infections in tropical Far North Queensland, Australia: A 21-year retrospective evaluation of the sea",
+"s": "Overall, there were more cases in the cooler, dry season (p = 0.008) but there was an additional peak in the hot, wet months of Feb-March in some years ( S2 Fig )."
+},
+{
+"pmcid": "PMC4038478",
+"title": "The Concentrations of Ambient  Burkholderia Pseudomallei  during Typhoon Season in Endemic Area of Melioidosis in Taiwan",
+"s": "pseudomallei in June, July, August and September separately, we found that although the highest positive rate was observed in August, the highest concentrations were all observed in July with the lowest rainfall among June to September ( Table 3 , Figure 4 )."
+},
+{
+"pmcid": "PMC11632372",
+"title": "Is Respiratory Viral Infection an Inciting Event in the Development of Melioidosis? A Systematic Evaluation of Co-infect",
+"s": "Most SARS-CoV-2 cases (9 individuals) occurred between January and March 2022, coinciding with a major peak in local COVID-19 test positivity ( Figure 1 )."
+},
+{
+"pmcid": "PMC6473618",
+"title": "Endemic Melioidosis in Southern China: Past and Present Melioidosis Melioidosis: Epidemiology, pathophysiology, and mana",
+"s": "Cases were seen in each month, but the peak incidence occurred in August and September during the rainy season (from May to October) as seen in Figure 4 ."
+},
+{
+"pmcid": "PMC6136604",
+"title": "Melioidosis in Malaysia: Incidence, Clinical Challenges, and Advances in Understanding Pathogenesis",
+"s": "[ 31 ] in their case series from Kelantan observed that the highest frequency of admissions occurred during the rainy season from November to February."
+},
+{
+"pmcid": "PMC10902523",
+"title": "Burkholderia pseudomallei  Bacteria in Ornamental Fish Tanks, Vientiane, Laos, 2023",
+"s": "Samples were collected during the Laos rainy season (June–July), when melioidosis incidence is highest ( 7 )."
+},
+{
+"pmcid": "PMC6529009",
+"title": "Modelling population dynamics and seasonal movement to assess and predict the burden of melioidosis",
+"s": "In Thailand, the highest number of melioidosis reported cases are often in January and October [ 5 ]."
+},
+{
+"pmcid": "PMC6529009",
+"title": "Modelling population dynamics and seasonal movement to assess and predict the burden of melioidosis",
+"s": "Melioidosis cases occurred seasonally, with a peak in the wet season that lasted from May to October."
+},
+{
+"pmcid": "PMC13196980",
+"title": "A qualitative study to inform the design and implementation of AI-driven diagnosis: Challenges, barriers, and clinical i",
+"s": "I see at least 10 patients per day.” [P7] Sub-theme 1.3: Seasonal pattern of illness: Physicians consistently reported that tropical diseases show clear seasonal trends and this has been pictorially depicted in Fig 2 : Dengue fever and scrub typhus peak during the post-monsoon months (August–October), with dengue showing 2–3 peaks annually."
+},
+{
+"pmcid": "PMC11121278",
+"title": "Exploring the Relationship between Melioidosis Morbidity Rate and Local Environmental Indicators Using Remotely Sensed D",
+"s": "A closer examination of the monthly trends in the morbidity rate of melioidosis from January to December revealed that January had the highest morbidity rate, which gradually decreased until April."
+},
+{
+"pmcid": "PMC11871474",
+"title": "The spatial mapping of melioidosis exposure in the eastern Indian state of Odisha",
+"s": "It is found that the highest number of cases were observed during the monsoon season (June, July, August, September (JJAS), 52.1 %, 75/144), followed by the post-monsoon (October, November (ON), 25 %, 36/144), winter (December, January, February (DJF), 11.8 %,17/144) and the pre-monsoon season (March, April, May (MAM), 11.1 %;"
+},
+{
+"pmcid": "PMC11871474",
+"title": "The spatial mapping of melioidosis exposure in the eastern Indian state of Odisha",
+"s": "In our analysis, cases peaked during July- November, coinciding with higher relative humidity than winter (Dec- Feb)."
+},
+{
+"pmcid": "PMC3381389",
+"title": "Melioidosis, Phnom Penh, Cambodia",
+"s": "Most cases occurred during or shortly after the rainy season (May–November);"
+},
+{
+"pmcid": "PMC11597740",
+"title": "The Evolving Global Epidemiology of Human Melioidosis: A Narrative Review",
+"s": "A summary of 43 cases of cutaneous melioidosis (CM) from the literature published before January 2018 found that the majority (67.4%) were travelers, with nearly half returning from Thailand."
+},
+{
+"pmcid": "PMC6258418",
+"title": "Molecular analysis of clinical  Burkholderia pseudomallei  isolates from southwestern coastal region of India, using mul",
+"s": "pseudomallei MLST isolates database (as on 19 th May, 2018), majority of Indian isolates grouped in four groups ( Fig 3 )."
+},
+{
+"pmcid": "PMC10223873",
+"title": "Under-Reporting Cases and Deaths from Melioidosis: A Retrospective Finding in Songkhla and Phatthalung Province of South",
+"s": "especially in Northeast Thailand, most cases occurred from June to November, the rainy season months."
+},
+{
+"pmcid": "PMC12752390",
+"title": "The epidemiology and clinical features of melioidosis in the Lao PDR: a 21-year prospective hospital-based cohort study",
+"s": "Most patients (73.7%, 1285/1744) presented during the six-month rainy season (May to October) (Fig."
+}
+]
+}

@@ -1,0 +1,5 @@
+readout,mean_err_months,median,within_1_month,beats_rain_at,p_vs_rain,p_x4_readouts
+wetness,0.89,0.66,12/19,11/19,0.9843,1.0
+sat_days,0.8,0.55,14/19,11/19,0.5481,1.0
+overflow,0.61,0.57,16/19,14/19,0.0064,0.026
+rain,0.87,0.72,13/19,,,

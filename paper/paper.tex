@@ -1,0 +1,624 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,top=0.75in,bottom=1.0in,left=0.625in,right=0.625in,
+            columnsep=0.25in]{geometry}
+\usepackage{amsmath,graphicx,booktabs,array,url,cite,balance}
+\usepackage[labelsep=period,font=small]{caption}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}[block]{\centering\normalsize\scshape}{\Roman{section}.}{0.5em}{}
+\titleformat{\subsection}[block]{\normalsize\itshape}{\Alph{subsection}.}{0.5em}{}
+\titlespacing{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt}
+\titlespacing{\subsection}{0pt}{6pt plus 1pt minus 1pt}{3pt}
+\setlength{\parindent}{1.2em}
+\renewcommand{\arraystretch}{1.08}
+\captionsetup[table]{position=top,skip=3pt}
+\captionsetup[figure]{position=bottom,skip=4pt}
+\renewcommand{\thetable}{\Roman{table}}
+\pagestyle{empty}
+\renewcommand{\topfraction}{0.94}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+
+\long\def\titleblock{%
+\begin{center}
+{\LARGE Zero-Shot Prediction of Melioidosis Seasonality}\\[4pt]
+{\LARGE from Taiwan to West Africa Using a}\\[4pt]
+{\LARGE Mechanistic Soil-Water Model}\\[18pt]
+\begin{minipage}[t]{0.33\textwidth}\centering
+Richard Hans\\
+\textit{Computer Science Department}\\
+\textit{School of Computing and Creative Arts}\\
+\textit{Bina Nusantara University,}\\
+Jakarta, Indonesia 11480\\
+richard.hans001@binus.ac.id
+\end{minipage}\hspace{0.04\textwidth}
+\begin{minipage}[t]{0.33\textwidth}\centering
+Timothy Jonathan Immanuel\\
+\textit{Computer Science Department}\\
+\textit{School of Computing and Creative Arts}\\
+\textit{Bina Nusantara University,}\\
+Jakarta, Indonesia 11480\\
+timothy.imannuel@binus.ac.id
+\end{minipage}\\[14pt]
+\begin{minipage}[t]{0.42\textwidth}\centering
+Nunung Nurul Qomariyah\\
+\textit{Computer Science Department}\\
+\textit{School of Computing and Creative Arts}\\
+\textit{Bina Nusantara University,}\\
+Jakarta, Indonesia 11480\\
+nunung.qomariyah@binus.edu
+\end{minipage}
+\end{center}
+\vspace{12pt}}
+
+\begin{document}
+
+\twocolumn[\titleblock]
+
+\small
+\noindent\textbf{\textit{Abstract}}---\textbf{Melioidosis is acquired from soil
+and water, so climate-driven machine learning is widely proposed for estimating
+burden where surveillance is weak. We trained such a model on 23 years of
+Taiwanese surveillance (925 cases, six regions, 2003--2026) and reproduced the
+published performance regime, reaching a pooled ROC-AUC of 0.825. We then
+applied three diagnostics that this literature does not use. Permuting case
+labels within region left performance almost unchanged at 0.812; a single
+constant per region, using no weather at all, reached 0.817; and scoring each
+region separately gave 0.643. A climatological lookup table of case frequency by
+region and week of year (within-region AUC 0.662) outperformed every machine
+learning model, while a model restricted to genuine weather anomalies was
+significantly worse (0.611, $p=0.001$). Transfer between regions cost 0.069 AUC
+and was inverted in one region. Eight learners, three prediction targets and
+four domain-generalisation methods did not change this. A mechanistic
+alternative did survive. In Taiwan, soil water locates the seasonal case peak
+with a mean error of 1.9--2.5 weeks against rainfall's 6.1, replicated across
+three independent land-surface products. Frozen at its Taiwanese settings and
+applied zero-shot to 15 sites in nine further countries, it locates the season
+to within 1.05 months on average and tracks the shape of the season better than
+rainfall at 8 of 9 sites with published monthly counts (mean Spearman 0.67
+against 0.49) with no lag tuned, although it does not beat rainfall on peak
+timing alone ($p=0.56$). Across the 16 published African cases that carry a stated
+month of illness, that month is wetter than chance expectation (mean soil
+percentile 0.68, $p=0.003$). We issue a
+pre-registered forecast of epidemiological weeks 34--37 for West Africa.}
+
+\vspace{4pt}
+\noindent\textbf{\textit{Keywords}}---\textit{melioidosis, Burkholderia
+pseudomallei, model evaluation, negative controls, zero-shot transfer,
+soil moisture, neglected tropical diseases}
+\normalsize
+
+\section{Introduction}
+
+Melioidosis is a severe infection caused by \textit{Burkholderia pseudomallei},
+an environmental bacterium that lives in soil and surface water across the
+tropics. Unlike most notifiable diseases it is not transmitted between people:
+infection follows contact with contaminated soil or water through skin
+inoculation, inhalation or ingestion~\cite{wiersinga2018}. Case fatality remains
+high, and a modelling study estimated roughly 165{,}000 cases and 89{,}000
+deaths annually worldwide, against only a few thousand reported, implying that
+most of the burden is never counted~\cite{limmath2016}.
+
+Because exposure is environmental, incidence tracks the seasons. Rainfall,
+humidity, wind and extreme weather have all been linked to case
+counts~\cite{currie2003,liu2015,kaestli2016,su2007}. This has motivated a
+natural proposal: fit a climate-driven model where surveillance is good, then
+apply it where surveillance is poor, and recover the hidden burden from weather
+data that is freely available everywhere.
+
+The proposal rests on an assumption that is rarely tested. It assumes the fitted
+relationship is a property of the organism and its environment, rather than of
+the place where the model happened to be fitted. If what the model actually
+learns is specific to that place, the exported prediction is not an estimate of
+anything.
+
+\subsection{Research Objective}
+
+This study asks whether a climate-based melioidosis risk model trained on
+Taiwanese surveillance data can predict burden elsewhere, and---before that
+question can be answered---whether such a model has learned a climate
+relationship at all. We therefore (i) reproduce the standard modelling and
+evaluation pipeline on a long, high-quality national series; (ii) subject it to
+negative controls, a climatological baseline and within-region evaluation; (iii)
+measure what is lost when the model is moved between regions, including under
+modern domain-generalisation training; and (iv) test whether a mechanistic
+representation of soil water, which contains no fitted parameters, survives the
+same scrutiny. We state a falsifiable prediction for West Africa as the
+out-of-sample test of the surviving component.
+
+\section{Related Works}
+
+Published melioidosis prediction models are few and share a common design.
+Limmathurotsakul \textit{et al.}~\cite{limmath2016} fitted boosted regression
+trees to 22{,}338 global occurrence records, reporting a cross-validated AUC of
+0.81. Abrantes \textit{et al.}~\cite{abrantes2025} applied MaxEnt to Southeast
+Asian occurrences (AUC 0.882). Wongbutdee \textit{et al.}~\cite{wongbutdee2025}
+compared XGBoost against TabNet across 219 subdistricts of Ubon Ratchathani,
+reporting accuracy of 0.892 and 0.950 respectively; a companion
+study~\cite{wongbutdee2024} used geographically weighted Poisson regression on
+the same 4{,}871-case series.
+
+Three features recur. All pool many spatial units into one model. None reports
+performance against a climatological or seasonal-naive baseline. And none
+validates externally in a region or country other than the one fitted. Accuracy
+is sometimes the headline metric even though the outcome is overwhelmingly zero.
+
+The statistical issue this raises is not new outside this field. van Klaveren
+\textit{et al.}~\cite{vanklaveren2014} showed the pooled $c$-statistic answers
+the \textit{between}-cluster question, and TRIPOD-Cluster now requires
+heterogeneity across clusters to be reported~\cite{debray2023,wynants2019}. In
+ecology, random cross-validation underestimates error under spatial
+structure~\cite{roberts2017}, and a coordinates-only random forest matched a
+full covariate model while spatial cross-validation cut $R^2$ from 0.53 to
+0.14~\cite{ploton2020}. In clinical imaging, pooling chest radiographs across
+hospitals with differing prevalence let hospital identity alone reach AUC
+0.861~\cite{zech2018}; in disease forecasting, climate data did not improve on
+seasonal autoregressive models for dengue~\cite{johansson2016}.
+
+Our contribution is to apply these established diagnostics to melioidosis
+climate-risk modelling, where they have not been used, and to show what survives
+them.
+
+\section{Methodology}
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_design.pdf}
+\caption{Study design. One pipeline turns daily weather into a soil-water state
+and 185 weekly predictors. Case labels enter only the supervised branch
+(right), which is then attacked with negative controls; the soil model contains
+no fitted parameters and is therefore the only component that can be applied
+unchanged outside the country it was built in.}
+\label{fig:design}
+\end{figure*}
+
+\subsection{Data}
+
+Case data are weekly counts of notifiable disease 025 from the Taiwan National
+Infectious Disease Statistics System, 2003--2026, for six statistical regions:
+925 confirmed cases in total (Kaoping 647, Southern 133, Central 97, Taipei 26,
+Northern 17, Eastern 5). Weeks follow the MMWR convention, beginning Sunday,
+with each week assigned to the year containing its Wednesday.
+
+Daily meteorology for one representative point per region comes from NASA POWER
+(MERRA-2): precipitation, mean, maximum and minimum temperature, relative
+humidity, and mean and maximum wind speed. Wind direction was excluded after
+5{,}025 of 8{,}677 values were found to lie outside $0$--$360^{\circ}$ from
+December 2012 onward. ERA5-Land volumetric soil water at four
+depths~\cite{munoz2021} and NASA POWER soil wetness at three
+depths~\cite{gelaro2017} were obtained for the same points, and soil properties
+from SoilGrids~2.0~\cite{poggio2021} at the nearest mapped cell (median offset
+5.6~km; the nominal coordinates fall on masked urban or water pixels at ten of
+fourteen sites).
+
+\subsection{Feature construction}
+
+Two feature sets are compared. The \textit{classic} set (46 columns) comprises
+rainfall, temperature, humidity and wind at weekly lags 0--6, rolling rainfall
+over 4, 8 and 12 weeks, and two seasonal harmonics; this is what the literature
+uses. The \textit{mechanistic} set (141 columns) is motivated by the observation
+that rain does not cause infection---saturated soil does. A daily bucket model
+of 150~mm capacity, driven by Hargreaves--Samani reference
+evapotranspiration~\cite{hargreaves1985}, which requires only temperature and is
+therefore computable anywhere, tracks soil saturation. From it we derive
+saturated days, saturation excess, antecedent precipitation indices at three
+memory lengths, vapour pressure deficit, diurnal temperature range, dry-spell
+length, rainfall concentration, and an aerosolisation index (maximum wind speed
+$\times$ saturation). The capacity parameter was fixed \textit{a priori} and
+never tuned against case data. The resulting table is 7{,}362 region-weeks by
+185 predictors, with 8.3\% of weeks positive.
+
+\subsection{Evaluation protocol}
+
+All evaluation uses rolling-origin cross-validation: train on every year before
+year $Y$, test on year $Y$, for $Y=2012\ldots2025$ (14 folds). Random splits are
+never used, because they allow a model to train on one week of an outbreak and
+test on an adjacent week. Accuracy is never reported: 91.7\% of region-weeks are
+zero, so a model that always predicts "no case" is 91.7\% accurate and useless.
+We report ROC-AUC, average precision with lift over the base rate, Brier score
+and calibration slope.
+
+Three diagnostics are added to the standard pipeline. First, \textit{negative
+controls}: each destroys one candidate source of skill, the most important being
+permutation of case labels within region, which preserves each region's base
+rate while destroying every link between a week's weather and its cases.
+Second, a \textit{climatological baseline}: $P(\text{case})$ for each region and
+week of year, smoothed over $\pm2$ weeks and estimated from training years only.
+Third, \textit{within-region evaluation}: AUC computed separately per region and
+averaged weighted by positives, since a surveillance system must rank weeks
+within a place, not rank places.
+
+\subsection{Models}
+
+Eight learners were compared: $L_1$- and $L_2$-penalised logistic regression,
+random forests, extremely randomised trees~\cite{geurts2006}, histogram gradient
+boosting, XGBoost~\cite{chen2016}, LightGBM and a multilayer perceptron. For
+zero-shot transfer we additionally trained a neural network under empirical risk
+minimisation, GroupDRO~\cite{sagawa2020}, IRMv1~\cite{arjovsky2019} and
+V-REx~\cite{krueger2021}, treating each region as an environment. Confidence
+intervals are bootstrap intervals over resampled years or test weeks as stated.
+
+\section{Results}
+
+\subsection{The standard pipeline reproduces published performance}
+
+Rolling-origin performance places eight learners---linear, tree-ensemble,
+boosting and neural---between AUC 0.786 and 0.826, within the regime reported in
+this literature; the best is a random forest at $0.826\pm0.024$ with a Brier
+score of 0.067. Crucially,
+replacing rainfall lags with 141 mechanistically motivated features changes AUC
+from 0.823 to 0.818, and adding them gives 0.826---all within one standard
+deviation. Gradient boosting does not win: extra trees exceed XGBoost by 0.024
+AUC and beat $L_2$ logistic regression by $0.023$, 95\% CI $[0.012, 0.035]$,
+$p<0.001$, winning 12 of 14 folds. Logistic regression ranks comparably but is
+2.4$\times$ worse calibrated.
+
+
+\subsection{Negative controls dismantle it}
+
+Permuting case labels within region costs 0.012 AUC, from 0.824 to 0.812: the
+model loses almost nothing from having its outcome variable randomised. Shifting
+the weather half a year out of alignment (0.821), replacing it with
+climatological means (0.803) and substituting another region's weather (0.799)
+are all nearly harmless, where each should collapse performance; only removing
+weather entirely moves the number, and week of year alone still reaches 0.628.
+
+No region identifier exists in the feature table. However, each region's climate
+is a signature: the model recognises the region from its weather and applies that
+region's base rate. Kaoping has a case in 32.3\% of weeks and Eastern in 0.3\%.
+SHAP attribution is consistent with this: the highest-attribution feature is the
+two-week-lagged diurnal temperature range, a proxy for cloud cover and
+continentality---a geographic variable---while wetting events, the mechanism
+most often cited, receive 0.0\% of attribution.
+
+
+\subsection{A lookup table beats every model}
+
+Figure~\ref{fig:controls} decomposes the pooled figure. A single constant per
+region---its historical case rate, with no weather and no calendar---reaches
+0.817 against the full model's 0.825. The entire meteorological apparatus adds
+0.008. Scored within region, the full model reaches 0.643: 56\% of the apparent
+skill above chance was between-region.
+
+Season alone reaches 0.656 and the region base rate alone inverts within region
+to 0.478 (95\% CI [0.444, 0.512]). The best predictor overall is the
+climatological lookup table, 312 numbers containing no weather data, at
+within-region AUC 0.662 (95\% CI [0.630, 0.696]). Every machine learning
+model is worse, and the model restricted to genuine weather anomalies is
+significantly worse: paired bootstrap difference $-0.051$, 95\% CI $[-0.081,
+-0.021]$, $p=0.001$.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{fig_controls.pdf}
+\caption{The control cascade. Each bar is the same evaluation with one
+assumption removed. Permuting the case labels within region, or deleting the
+weather entirely and keeping one constant per region, leaves the pooled figure
+almost unchanged; scoring within region removes the between-region component
+and drops the model below a climatological lookup table; transfer to an unseen
+region falls below chance.}
+\label{fig:controls}
+\end{figure}
+
+\subsection{Transfer fails, and can invert}
+
+Scoring identical target weeks under models trained either on the target
+region's own earlier years or on the other five regions' earlier years, across
+four split years and three seeds, the mean penalty for changing region is
+$+0.069$ AUC, 95\% CI $[0.041, 0.098]$, positive in 11 of 12 cells. Mechanistic
+features do not help: paired against classic features the change in gap is
+$+0.019$, 95\% CI $[-0.010, 0.050]$, $p=0.224$.
+
+Central Taiwan is the informative case. Across four independent split years and
+all three feature sets, a model trained on the rest of Taiwan never exceeds
+0.514 AUC there and twice falls clearly below chance, while its own past gives
+0.655--0.719 on its own past. The borrowed model does not merely fail;
+it ranks risky weeks below safe ones. Southern's gap, by contrast, is near zero,
+so the penalty is region-specific rather than a general law---consistent with a
+transferred region-recognition shortcut whose sign in a new region is arbitrary.
+
+Domain generalisation reduces but does not remove the problem. Mean zero-shot
+AUC over three targets is 0.552 for ERM, 0.567 for IRMv1, 0.572 for GroupDRO and
+0.606 for V-REx, against 0.683 for the target region's own climatology. V-REx
+raises Central from 0.465 to 0.563, lifting it above chance: penalising the
+variance of loss across environments does suppress the harmful shortcut. No
+method beats the lookup table.
+
+
+\subsection{Other targets do not rescue the signal}
+
+Weekly presence may simply be too noisy. We therefore predicted three
+alternative targets as within-region anomalies against the baseline ``an average
+year for this region'': annual case count, onset-week anomaly, and in-season
+forecast of the annual total at five cut-offs. Skill is negative throughout
+($-0.06$ to $-0.33$), that is, worse than predicting the regional mean, and a
+within-region permutation control on the annual target is indistinguishable from
+the real one ($-0.276$ against $-0.245$).
+
+\subsection{The mechanism survives}
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=0.88\textwidth]{fig1.pdf}
+\caption{Seasonal profiles for the three regions with sufficient cases, each
+curve scaled to its own maximum and smoothed over three weeks for legibility;
+peak weeks are resultant-vector estimates on the unsmoothed profiles. In Central
+and Southern Taiwan peak rainfall precedes peak cases by roughly nine weeks,
+because the June plum rains fall on soil dry enough to absorb them; soil
+saturation, which tracks a stock rather than a flux, is far closer. Identity is
+carried by line style and marker as well as colour.}
+\label{fig:seasonal}
+\end{figure*}
+
+Figure~\ref{fig:seasonal} and Table~\ref{tab:timing} give the result that
+survives every control, because it involves no fitting to case data. Soil water
+locates the seasonal case peak with a mean absolute error of 1.9--2.5 weeks
+against rainfall's 6.1. In Central and Southern Taiwan peak rainfall occurs in
+week 24--27 while cases peak in week 34--35: rainfall is wrong by eight to nine
+weeks, because the plum rains arrive on soil that is still dry enough to absorb
+them, and the soil does not saturate until the typhoon season two months later.
+Rainfall is a flux; soil saturation is a stock. This also explains why reported
+rainfall-to-case lags in the literature range from days to months.
+
+The result is not an artefact of the one free parameter: soil saturation beats
+rainfall at every bucket capacity from 50 to 250~mm, and the \textit{a priori}
+choice of 150~mm is not optimal, so the reported figure is conservative. It is
+also not an artefact of one data product: our bucket, ERA5-Land and MERRA-2
+agree, with MERRA-2 nominally best.
+
+Two limits must be stated. First, the mechanism explains the \textit{average}
+season and carries no year-to-year information: correlations between the
+saturation-peak anomaly and the case-peak anomaly are $+0.21$, $-0.27$ and
+$-0.15$, all with intervals spanning zero. It supports a climatological claim,
+not a forecast---which agrees with the within-region null from the opposite
+direction. Second, the two reanalyses disagree with each other about surface
+soil moisture at the same locations ($r=0.47$--$0.62$; peak weeks 2.6--5.8 weeks
+apart), so the choice of product is itself a modelling decision.
+
+\begin{table}[t]
+\caption{Timing error against the observed case peak, bootstrapped over years.}
+\label{tab:timing}
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Representation & Mean $|$error$|$ & 95\% CI \\
+\midrule
+Rainfall                      & 6.07 wk & [5.21, 7.02] \\
+Soil bucket (150 mm)          & 2.48 wk & [1.58, 3.45] \\
+ERA5-Land soil water, best layer & 3.08 wk & [2.24, 4.25] \\
+NASA POWER soil wetness       & \textbf{1.86 wk} & [1.10, 2.68] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero-shot evaluation in nine further countries}
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_timing.pdf}
+\caption{Peak-timing error for the frozen soil model, rainfall, and rainfall
+shifted one month later. The four Taiwanese counties above the rule use onset
+dates and are in-sample for the country the model was built in; the 15 sites
+below it received no local case data of any kind. Soil is closer than rainfall
+at 7 of 15 zero-shot sites, which is not a significant advantage; the three-fold
+advantage measured in Taiwan does not generalise.}
+\label{fig:timing}
+\end{figure*}
+
+To test whether the surviving component is portable we froze the soil model at
+its Taiwanese settings---150~mm capacity, 0.80 saturation threshold,
+Hargreaves--Samani evaporation---and applied it unchanged to 15 sites in nine
+further countries, using NASA POWER weather and published case series only. No
+local case data entered the model at any point. We also re-checked Taiwan itself
+against onset-dated surveillance (575 cases, township resolution, 2003--2019),
+which the weekly notification series used above does not provide.
+
+Across the 15 zero-shot sites the mean absolute error in the seasonal peak is
+1.05 months for soil water, 0.88 for rainfall and 0.81 for rainfall shifted one
+month later (Fig.~\ref{fig:timing}); soil is closer at 7 of 15 sites, Wilcoxon
+$p=0.56$, mean difference $-0.17$ months, 95\% CI $[-0.62, +0.27]$. We therefore
+report the three-fold Taiwanese advantage as a Taiwanese result and not a
+general one.
+
+What does generalise is the shape of the season. Across the nine sites with
+published monthly counts the mean Spearman correlation against the monthly case
+profile is 0.67 for soil water and 0.49 for rainfall, with soil higher at 8 of
+9. Rainfall shifted by one month reaches 0.65, so most of that advantage is the
+delay the bucket supplies automatically; the contribution of the mechanism is
+that the lag is derived rather than fitted, which matters precisely where no
+case series exists to fit it against. Soil does best in monsoon regimes with a
+hard dry season---Nakhon Phanom, Odisha, Vellore, Hainan, Madurai---and worst
+where cases peak with the storms themselves, as in Darwin, Far North Queensland
+and Cear\'a, consistent with inhalational exposure during severe weather rather
+than percutaneous exposure to saturated ground.
+
+\subsection{African cases fall in wet-soil months}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{fig_africa.pdf}
+\caption{Every published African melioidosis case with a stated month of
+illness, against the wetness percentile of that month at that site in that year.
+A value of 0.5 is the expectation under a uniform null over the twelve months.
+The soil percentile averages 0.68 ($p=0.003$); no West African case carries a
+stated month, so the test rests on Madagascar, the western Indian Ocean and
+East Africa.}
+\label{fig:africa}
+\end{figure}
+
+Africa has effectively no melioidosis surveillance, so the only available test
+is retrospective. We assembled every published African case we could locate: 82
+cases from 25 countries, of which 16 state a month of illness. For each case we
+computed the percentile of soil wetness in that calendar month at that site,
+relative to the twelve months of the same year (Fig.~\ref{fig:africa}). The mean
+percentile is 0.68 against 0.50 expected under a uniform null, by a permutation
+test over months within site, $p=0.003$; the corresponding rainfall percentile is
+0.62, $p=0.03$. Soil exceeds rainfall for 10 of 16 cases, which is not itself
+significant ($p=0.27$). Restricting to the 13 cases whose exposure site is
+unambiguous gives 0.71 and $p=0.019$.
+
+Two limits apply. No West African case carries a stated month, so the test rests
+on Madagascar, the western Indian Ocean and East Africa, whose rainfall regimes
+differ in phase from the one our West African forecast addresses. And
+environmental isolation does not follow saturation: in the only African soil
+survey with site-level counts and sampling months, the wettest site in our model
+returned 0 of 300 positive holes while a drier site returned 39 of
+200~\cite{eid2023nigeria}. The soil model predicts \textit{when} exposure
+peaks, not \textit{where} the organism lives.
+
+\subsection{A pre-registered prediction for West Africa}
+
+Applying the soil model---no case data, one fixed parameter---to 18 West
+African sites, inland soil saturation peaks in weeks 33.4--35.1
+(Fig.~\ref{fig:wafrica}). Allowing for the Taiwanese soil-to-case offset we predict
+that \textbf{melioidosis onset in southern Mali, Burkina Faso and northern
+C\^ote d'Ivoire peaks in epidemiological weeks 34--37}. The largest confirmed sub-Saharan series, 31 paediatric cases from Koutiala
+accrued 2018--2021~\cite{lichtenegger2025}, is the natural test set; its
+month-by-month distribution is not reported in the published record we were able
+to consult, so the forecast above is stated before the fact rather than after
+it. We note that Koutiala's rainfall and soil-saturation peaks coincide to
+within one week, so Mali would confirm the prediction without discriminating
+soil from rainfall; a site with a bimodal or early-rain regime is required for
+that test.
+
+The model also makes a second, independent prediction. The saturated window
+contracts sharply with latitude, from 30 weeks at Abidjan (5.4$^\circ$N) and 17
+at Bobo-Dioulasso (11.2$^\circ$N) to 5--7 at Kano, Niamey and Mopti
+(12.0--14.5$^\circ$N), $r=-0.90$ against latitude. The melioidosis season in the
+Sahel should therefore be not merely later but markedly shorter than in the
+Guinea zone, which a case series from any two of these sites would test.
+
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=0.90\textwidth]{fig_wafrica.pdf}
+\caption{Zero-shot forecast for 18 West African sites, ordered by latitude.
+Left: the week of peak soil saturation, the week of peak rainfall, and the weeks
+in which the soil is saturated on most days; the shaded band is the
+pre-registered onset window. Right: the saturated season contracts with
+latitude, giving a second testable prediction that is independent of the first.}
+\label{fig:wafrica}
+\end{figure*}
+
+Transferability is further limited by soil itself. The Taiwanese points average
+28.1\% clay and 27.5\% sand against 21.1\% and 50.6\% in West Africa, with a
+quarter the organic carbon; Koutiala is 10.5\% clay and 54.3\% sand against
+Kaoping's 23.7\% and 19.6\%. These differences are invisible to every
+meteorological feature, and are a plausible physical correlate of the
+region-specific transfer penalty measured above. Only 7.7\% of West African
+weeks fall entirely inside the Taiwanese feature range, and across the thirty
+highest-attribution features the median is 43.3\%, so any prediction from the
+fitted model there is an extrapolation.
+
+\section{Discussion}
+
+The reported skill of climate-based melioidosis models, as conventionally
+evaluated, is substantially the seasonal climatology plus the region's base
+rate. This explains results that otherwise look unrelated: mechanistic features
+added nothing because the model was not using weather dynamics; transfer failed
+because what transfers is a region-recognition shortcut; that shortcut inverts
+in one region; local target data improved calibration but not ranking; and the
+top attributed feature is a geographic variable.
+
+We propose three checks, each a few lines of code. Report \textit{within-region}
+discrimination when data span multiple places with differing base rates. Include
+a \textit{climatological baseline}: a model that cannot beat a lookup table has
+not demonstrated a climate effect. Run a \textit{within-stratum label
+permutation}; it would have caught this immediately. To these we add that
+external validation should precede deployment, since a borrowed model can be
+actively inverted, and that climatological and forecasting claims should be
+separated.
+
+These diagnostics are not new. Their provenance is in clustered-data prediction
+methodology~\cite{vanklaveren2014,debray2023}, spatial model
+validation~\cite{roberts2017,ploton2020}, clinical imaging~\cite{zech2018} and
+disease forecasting~\cite{johansson2016}. What is new is their application to
+melioidosis climate-risk modelling and the demonstration that this literature's
+reported performance does not survive them. We avoid calling the pooled AUC ``inflated'': it is an
+unbiased estimate of between-region discrimination, simply the wrong estimand
+when the decision is within-region.
+
+\textit{Limitations.} The training data are from one country, with 925 cases of
+which 70\% fall in a single region; only three regions have enough positives to
+score within-region. The weekly series carries notification rather than onset
+dates, which blurs timing by an unknown amount; the onset-dated series used in
+Fig.~\ref{fig:timing} ends in 2019. One grid point represents each region. The
+claim that \textit{depth} of soil water matters rests on ERA5-Land alone, since
+MERRA-2's three depth products peak within 0.5 weeks of each other and therefore
+cannot test it; a product with genuine vertical resolution is required. Finally,
+a null result at this sample size bounds rather than excludes a real year-to-year
+climate signal; the confidence intervals in Fig.~\ref{fig:controls} quantify that
+bound.
+
+\section{Conclusion}
+
+A melioidosis risk model reaching pooled AUC 0.825 retained 0.812 after its case
+labels were randomly permuted within region, and was matched to within 0.008 by
+six constants carrying no weather information. Its honest within-region
+performance is 0.643, and it is outperformed by a 312-number climatological
+lookup table. Transfer between regions of one country costs 0.069 AUC and
+inverts in Central Taiwan; neither modern domain-generalisation training nor
+alternative prediction targets recover the loss. What does survive is mechanistic. A parameter-free soil water-balance model
+locates the Taiwanese melioidosis season roughly three times more accurately
+than rainfall, replicated across three independent land-surface products. Frozen
+and carried to 15 sites in nine further countries it places the season to within
+about a month without any local data, and reproduces the shape of the season
+better than rainfall at 8 of 9 sites with monthly counts, although it does not
+beat rainfall on peak timing there; across the 16 published African cases that
+carry a stated month, the month of illness is wetter than chance expectation. It yields two falsifiable
+predictions for a region with almost no surveillance. The transferable object is
+the mechanism, not the fitted model.
+
+\section*{Contributorship}
+
+Richard Hans designed the study, assembled the surveillance and environmental
+datasets, implemented the feature construction, modelling, negative controls and
+transfer experiments, and drafted the manuscript. Timothy Jonathan Immanuel
+contributed to the evaluation protocol, the baseline and validation design, and
+the analysis of results. Both authors reviewed and refined the paper. This
+project was conducted at Bina Nusantara University under the guidance of Nunung
+Nurul Qomariyah, who supervised and helped manage the overall study. All code
+and derived datasets required to reproduce every number reported here are
+available from the authors on request.
+
+\balance
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt plus 0.3pt}
+\bibitem{wiersinga2018} W. J. Wiersinga, H. S. Virk, A. G. Torres, \textit{et al.}, ``Melioidosis,'' \textit{Nature Reviews Disease Primers}, vol. 4, p. 17107, 2018.
+\bibitem{limmath2016} D. Limmathurotsakul, N. Golding, D. A. B. Dance, \textit{et al.}, ``Predicted global distribution of \textit{Burkholderia pseudomallei} and burden of melioidosis,'' \textit{Nature Microbiology}, vol. 1, p. 15008, 2016.
+\bibitem{currie2003} B. J. Currie and S. P. Jacups, ``Intensity of rainfall and severity of melioidosis, Australia,'' \textit{Emerging Infectious Diseases}, vol. 9, no. 12, pp. 1538--1542, 2003.
+\bibitem{liu2015} X. Liu, S. Ravikumar, M. S. Win, \textit{et al.}, ``Association of melioidosis incidence with rainfall and humidity, Singapore, 2003--2012,'' \textit{Emerging Infectious Diseases}, vol. 21, no. 1, pp. 159--162, 2015.
+\bibitem{kaestli2016} M. Kaestli, G. Harrington, M. Mayo, \textit{et al.}, ``The association of melioidosis with climatic factors in Darwin, Australia: a 23-year time-series analysis,'' \textit{Journal of Infection}, vol. 72, no. 6, pp. 687--697, 2016.
+\bibitem{su2007} H.-P. Su \textit{et al.}, ``Possible typhoon-related melioidosis epidemic, Taiwan, 2005,'' \textit{Emerging Infectious Diseases}, vol. 13, no. 11, pp. 1795--1796, 2007.
+\bibitem{wongbutdee2025} J. Wongbutdee, W. Saengnill, and P. Thongsang, ``Comparative analysis of extreme gradient boosting and TabNet models for spatiotemporal prediction of melioidosis using satellite-derived environmental data,'' \textit{Spatial and Spatio-temporal Epidemiology}, vol. 55, p. 100767, 2025.
+\bibitem{wongbutdee2024} J. Wongbutdee, J. Jittimanee, S. Daendee, P. Thongsang, and W. Saengnill, ``Exploring the relationship between melioidosis morbidity rate and local environmental indicators using remotely sensed data,'' \textit{International Journal of Environmental Research and Public Health}, vol. 21, no. 5, p. 614, 2024.
+\bibitem{abrantes2025} J. F. V. Abrantes \textit{et al.}, ``Identification of environmental determinants involved in the distribution of \textit{Burkholderia pseudomallei} in Southeast Asia using MaxEnt software,'' \textit{PLOS Neglected Tropical Diseases}, vol. 19, p. e0012684, 2025.
+\bibitem{lichtenegger2025} S. Lichtenegger, I. Klugherz, G. E. Wagner, \textit{et al.}, ``Melioidosis in Mali: a retrospective observational study,'' \textit{The Lancet Global Health}, vol. 13, no. 11, pp. e1964--e1972, 2025.
+\bibitem{eid2023nigeria} J. Savelkoel, R. O. Oladele, C. K. Ojide, \textit{et al.}, ``Presence of \textit{Burkholderia pseudomallei} in soil, Nigeria, 2019,'' \textit{Emerging Infectious Diseases}, vol. 29, no. 5, pp. 1073--1076, 2023.
+\bibitem{vanklaveren2014} D. van Klaveren, E. W. Steyerberg, P. Perel, and K. G. M. Moons, ``Assessing discriminative ability of risk models in clustered data,'' \textit{BMC Medical Research Methodology}, vol. 14, p. 5, 2014.
+\bibitem{wynants2019} L. Wynants, D. M. Kent, D. Timmerman, C. M. Lundquist, and B. Van Calster, ``Untapped potential of multicenter studies: a review of cardiovascular risk prediction models revealed inappropriate analyses and wide variation in reporting,'' \textit{Diagnostic and Prognostic Research}, vol. 3, p. 6, 2019.
+\bibitem{debray2023} T. P. A. Debray, G. S. Collins, R. D. Riley, \textit{et al.}, ``Transparent reporting of multivariable prediction models developed or validated using clustered data (TRIPOD-Cluster): explanation and elaboration,'' \textit{BMJ}, vol. 380, p. e071058, 2023.
+\bibitem{roberts2017} D. R. Roberts, V. Bahn, S. Ciuti, \textit{et al.}, ``Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure,'' \textit{Ecography}, vol. 40, no. 8, pp. 913--929, 2017.
+\bibitem{ploton2020} P. Ploton, F. Mortier, M. R\'ejou-M\'echain, \textit{et al.}, ``Spatial validation reveals poor predictive performance of large-scale ecological mapping models,'' \textit{Nature Communications}, vol. 11, p. 4540, 2020.
+\bibitem{zech2018} J. R. Zech, M. A. Badgeley, M. Liu, A. B. Costa, J. J. Titano, and E. K. Oermann, ``Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: a cross-sectional study,'' \textit{PLOS Medicine}, vol. 15, no. 11, p. e1002683, 2018.
+\bibitem{johansson2016} M. A. Johansson, N. G. Reich, A. Hota, J. S. Brownstein, and M. Santillana, ``Evaluating the performance of infectious disease forecasts: a comparison of climate-driven and seasonal dengue forecasts for Mexico,'' \textit{Scientific Reports}, vol. 6, p. 33707, 2016.
+\bibitem{colon2021} F. J. Col\'on-Gonz\'alez, L. Soares Bastos, B. Hofmann, \textit{et al.}, ``Probabilistic seasonal dengue forecasting in Vietnam: a modelling study using superensembles,'' \textit{PLOS Medicine}, vol. 18, no. 3, p. e1003542, 2021.
+\bibitem{chaibub2019} E. Chaibub Neto, A. Pratap, T. M. Perumal, \textit{et al.}, ``Detecting the impact of subject characteristics on machine learning-based diagnostic applications,'' \textit{npj Digital Medicine}, vol. 2, p. 99, 2019.
+\bibitem{krueger2021} D. Krueger, E. Caballero, J.-H. Jacobsen, \textit{et al.}, ``Out-of-distribution generalization via risk extrapolation (REx),'' in \textit{Proc. International Conference on Machine Learning (ICML)}, 2021.
+\bibitem{sagawa2020} S. Sagawa, P. W. Koh, T. B. Hashimoto, and P. Liang, ``Distributionally robust neural networks for group shifts,'' in \textit{Proc. International Conference on Learning Representations (ICLR)}, 2020.
+\bibitem{arjovsky2019} M. Arjovsky, L. Bottou, I. Gulrajani, and D. Lopez-Paz, ``Invariant risk minimization,'' \textit{arXiv:1907.02893}, 2019.
+\bibitem{chen2016} T. Chen and C. Guestrin, ``XGBoost: a scalable tree boosting system,'' in \textit{Proc. ACM SIGKDD}, 2016, pp. 785--794.
+\bibitem{geurts2006} P. Geurts, D. Ernst, and L. Wehenkel, ``Extremely randomized trees,'' \textit{Machine Learning}, vol. 63, no. 1, pp. 3--42, 2006.
+\bibitem{munoz2021} J. Mu\~noz-Sabater, E. Dutra, A. Agust\'i-Panareda, \textit{et al.}, ``ERA5-Land: a state-of-the-art global reanalysis dataset for land applications,'' \textit{Earth System Science Data}, vol. 13, pp. 4349--4383, 2021.
+\bibitem{gelaro2017} R. Gelaro, W. McCarty, M. J. Su\'arez, \textit{et al.}, ``The Modern-Era Retrospective Analysis for Research and Applications, version 2 (MERRA-2),'' \textit{Journal of Climate}, vol. 30, no. 14, pp. 5419--5454, 2017.
+\bibitem{poggio2021} L. Poggio, L. M. de Sousa, N. H. Batjes, \textit{et al.}, ``SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty,'' \textit{SOIL}, vol. 7, pp. 217--240, 2021.
+\bibitem{hargreaves1985} G. H. Hargreaves and Z. A. Samani, ``Reference crop evapotranspiration from temperature,'' \textit{Applied Engineering in Agriculture}, vol. 1, no. 2, pp. 96--99, 1985.
+\end{thebibliography}
+
+\end{document}

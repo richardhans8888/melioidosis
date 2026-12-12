@@ -1,0 +1,22 @@
+# system / python junk
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# never commit credentials
+.netrc
+.env
+.env.*
+
+# transfer leftovers and failed-download logs
+_incoming/
+data/raw/earthdata/*.err
+data/raw/earthdata/*.fail
+
+# website build output and dependencies (rebuilt by npm install / npm run build)
+melioidosis-explorer/node_modules/
+melioidosis-explorer/.next/
+melioidosis-explorer/.vercel/
+melioidosis-explorer/_old_version/
+melioidosis-explorer/_source_images/

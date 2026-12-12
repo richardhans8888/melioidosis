@@ -46,16 +46,19 @@ echo "wrote credentials to $NETRC (permissions 600)"
 echo
 echo "testing with one real request (Kaoping, 3 days of GLDAS groundwater) ..."
 URL="https://hydro1.gesdisc.eosdis.nasa.gov/daac-bin/access/timeseries.cgi?variable=GLDAS2:GLDAS_CLSM025_DA1_D_v2.2:GWS_tavg&location=GEOM:POINT(120.30,%2022.63)&startDate=2020-01-01T00&endDate=2020-01-03T00&type=asc2"
-code=$(curl -sS -m 90 -b "$HOME/.urs_cookies" -c "$HOME/.urs_cookies" -L -n \
+code=$(curl -sS -m 90 -b "$HOME/.urs_cookies" -c "$HOME/.urs_cookies" -L --location-trusted -n \
   -o /tmp/ed_test.txt -w "%{http_code}" "$URL" 2>/tmp/ed_test.err)
 lines=$(wc -l < /tmp/ed_test.txt 2>/dev/null | tr -d ' ')
+# count REAL data rows - an HTML page is HTTP 200 with many lines and no data
+datarows=$(grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}' /tmp/ed_test.txt 2>/dev/null) || datarows=0
+datarows=${datarows//[^0-9]/}; datarows=${datarows:-0}
 
-echo "HTTP $code, $lines lines returned"
+echo "HTTP $code, $lines lines, $datarows actual data rows"
 echo "--- response ---"
 head -12 /tmp/ed_test.txt 2>/dev/null
 echo "----------------"
 
-if [ "$code" = "200" ] && [ "${lines:-0}" -ge 3 ]; then
+if [ "$code" = "200" ] && [ "$datarows" -ge 1 ]; then
   echo
   echo "WORKING. Next:  bash scripts/download_earthdata.sh"
   exit 0
@@ -71,6 +74,14 @@ Most likely the GES DISC application is not authorised on your profile
 -> Authorized Apps, and confirm "NASA GESDISC DATA ARCHIVE" is listed.
 
 Second most likely: a typo in the password. Re-run this script.
+MSG
+  ;;
+  200) cat <<'MSG'
+HTTP 200 but NO DATA ROWS - the server returned a web page, not a time series.
+That means either authentication did not complete, or the product ID is wrong.
+Do not assume it works. Run the probe, which distinguishes the two:
+
+    bash scripts/probe_earthdata.sh
 MSG
   ;;
   404) echo "The product ID may have changed. Current list:"

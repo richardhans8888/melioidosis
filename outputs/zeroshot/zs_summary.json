@@ -1,0 +1,59 @@
+{
+ "timing": {
+  "n_zero_shot_sites": 15,
+  "mean_err_soil_months": 1.0480000000000003,
+  "mean_err_rain_months": 0.8766666666666667,
+  "mean_err_rain_lag1_months": 0.81,
+  "soil_better": 7,
+  "rain_better": 8,
+  "ties": 0,
+  "mean_gain_months": -0.17133333333333337,
+  "gain_CI95": [
+   -0.6173333333333333,
+   0.2666666666666666
+  ],
+  "wilcoxon_p_soil_vs_rain": 0.5614013671875,
+  "wilcoxon_p_soil_vs_rainlag1": 0.4954339467055269,
+  "within_1_month_soil": 8,
+  "within_1_month_rain": 10,
+  "shape_sites": 9,
+  "shape_soil_beats_rain": 8,
+  "shape_soil_beats_rainlag1": 5,
+  "mean_rho": [
+   0.6733333333333333,
+   0.49222222222222217,
+   0.6488888888888888
+  ]
+ },
+ "africa_cases": {
+  "all": {
+   "n_cases": 16,
+   "mean_soil_pct": 0.670625,
+   "p_soil": 0.03565,
+   "mean_rain_pct": 0.63,
+   "p_rain": 0.1176,
+   "top4_soil": 8,
+   "top4_rain": 7,
+   "top4_expected": 5.333333333333333,
+   "binom_p_soil": 0.12650071535065358,
+   "binom_p_rain": 0.2625686867067065
+  },
+  "site_known_only": {
+   "n_cases": 13,
+   "mean_soil_pct": 0.7100000000000001,
+   "p_soil": 0.01905,
+   "mean_rain_pct": 0.6538461538461539,
+   "p_rain": 0.0843,
+   "top4_soil": 7,
+   "top4_rain": 7,
+   "top4_expected": 4.333333333333333,
+   "binom_p_soil": 0.10353924518431962,
+   "binom_p_rain": 0.10353924518431962
+  },
+  "actual_month": {
+   "n": 16,
+   "mean_soil": 0.6768749999999999,
+   "mean_rain": 0.62375
+  }
+ }
+}

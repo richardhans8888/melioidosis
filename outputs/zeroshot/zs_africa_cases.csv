@@ -1,0 +1,17 @@
+country,site,year,month,basis,type,site_assumed,n,soil_pct_clim,rain_pct_clim,soil_pct_actual_month,rain_pct_actual_month,in_top4_soil,in_top4_rain
+Gabon,Lambarene,2013,1,admission,local,False,1.0,0.58,0.42,0.9,0.66,False,False
+Kenya,Kilifi,2014,7,diagnosis,local,False,1.0,0.83,0.33,0.67,0.37,True,False
+Malawi,Blantyre/Shire,2011,3,admission,local,False,1.0,0.83,0.75,0.83,0.76,True,True
+Mozambique,Beira,2025,4,admission,local,False,1.0,0.83,0.67,0.82,0.62,True,False
+Madagascar,Mahajanga,2004,5,diagnosis,traveller,False,1.0,0.58,0.42,0.58,0.38,False,False
+Madagascar,Mahajanga,2005,3,onset,traveller,False,1.0,0.83,0.75,0.75,0.75,True,True
+Madagascar,Mahajanga,2012,7,admission,local,False,1.0,0.33,0.33,0.41,0.35,False,False
+Madagascar,Mahajanga,2013,5,admission,local,False,1.0,0.58,0.42,0.5,0.23,False,False
+Madagascar,Mahajanga,2013,3,admission,traveller,False,1.0,0.83,0.75,0.75,0.64,True,True
+Mauritius,Port Louis,2004,1,admission,local,False,1.0,0.42,1.0,0.98,0.98,False,True
+Seychelles,Victoria Mahe,2013,1,admission,local,False,2.0,1.0,1.0,0.64,0.91,True,True
+Mayotte,Mahajanga,2017,11,diagnosis,traveller,True,1.0,0.42,0.67,0.38,0.65,False,False
+Mayotte,Mamoudzou,2018,3,diagnosis,local,False,1.0,0.92,0.83,0.83,0.97,True,True
+Mayotte,Mahajanga,2018,7,diagnosis,traveller,True,1.0,0.33,0.33,0.31,0.4,False,False
+Reunion,Mahajanga,2019,4,diagnosis,traveller,True,1.0,0.75,0.58,0.72,0.59,True,False
+Madagascar,Mahajanga,2019,12,diagnosis,traveller,False,1.0,0.67,0.83,0.76,0.72,False,True

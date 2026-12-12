@@ -1,0 +1,20 @@
+group,site,n,years,basis,case_peak,case_R,soil_peak,rain_peak,err_soil,err_rain,err_rain_lag1,rho_soil,rho_rain,rho_rain_lag1
+"Taiwan (onset, in-sample country)",Kaohsiung,347.0,2003-2019,onset,8.43,0.62,8.28,7.24,0.15,1.19,0.19,0.86,0.71,0.88
+"Taiwan (onset, in-sample country)",Tainan,77.0,2003-2019,onset,7.94,0.59,7.9,7.14,0.03,0.8,0.2,0.52,0.48,0.59
+"Taiwan (onset, in-sample country)",Pingtung,59.0,2003-2019,onset,8.89,0.61,8.3,7.32,0.59,1.57,0.57,0.76,0.53,0.75
+"Taiwan (onset, in-sample country)",Taichung,27.0,2003-2019,onset,8.62,0.7,7.14,6.67,1.48,1.95,0.95,0.38,0.1,0.47
+"Zero-shot, monthly counts",Singapore,475.0,2012-2022,notification,10.48,0.19,8.79,11.05,1.69,0.57,1.57,0.52,0.3,0.48
+"Zero-shot, monthly counts",Udupi,139.0,2010-2023,admission,7.61,0.62,8.52,7.37,0.91,0.24,0.76,0.94,0.89,0.87
+"Zero-shot, monthly counts",Madurai,35.0,2015-2019,admission,10.14,0.34,10.01,8.9,0.13,1.24,0.24,0.7,0.34,0.82
+"Zero-shot, monthly counts",Ha Tinh,35.0,2020-2020,culture,10.57,0.46,11.86,9.74,1.29,0.83,0.17,0.71,0.39,0.47
+"Zero-shot, monthly counts",Panama,11.0,2007-2017,onset,8.71,0.52,8.78,8.02,0.06,0.69,0.31,0.67,0.69,0.51
+"Zero-shot, stated peak",Darwin / Top End NT,540.0,2002-2009,"stated: Dec-Feb, Jan n=102",1.0,,2.09,1.41,1.09,0.41,1.41,,,
+"Zero-shot, stated peak","Townsville region, Qld",228.0,2002-2020,"stated: Feb 63, Mar 54",2.5,,3.16,1.72,0.66,0.78,0.22,,,
+"Zero-shot, stated peak",Far North Queensland,197.0,2002-2016,stated: Dec-Apr cluster,2.0,,3.84,2.16,1.84,0.16,1.16,,,
+"Zero-shot, stated peak",Nakhon Phanom province,564.0,2009-2013,stated: Aug peak (106 of 564),8.0,,8.03,7.28,0.03,0.72,0.28,,,
+"Zero-shot, stated peak",Kelantan,,2002-2020,stated: Nov-Feb,12.5,,9.42,10.89,3.08,1.61,0.61,,,
+"Zero-shot, stated peak",Odisha state,144.0,2015-2023,stated: September,9.0,,8.48,7.65,0.52,1.35,0.35,,,
+"Zero-shot, stated peak","Vellore, Tamil Nadu",114.0,2008-2014,stated: acute cases Aug-Feb,11.0,,10.12,9.2,0.88,1.8,0.8,,,
+"Zero-shot, stated peak",Hainan province,289.0,2002-2014,stated: Aug and Sep,8.5,,8.36,7.84,0.14,0.66,0.34,,,
+"Zero-shot, stated peak","Kota Kinabalu, Sabah",246.0,2016-2018,stated: May-Sep,7.0,,9.26,9.01,2.26,2.01,3.01,,,
+"Zero-shot, stated peak",Ceará state,20.0,2002-2019,stated: rainy season Feb-May,3.5,,4.64,3.42,1.14,0.08,0.92,,,

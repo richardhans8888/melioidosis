@@ -63,10 +63,12 @@ fetch_one () {   # varid lat lon start end outfile
   local url="$BASE?variable=$varid&location=GEOM:POINT($lon,%20$lat)&startDate=$s&endDate=$e&type=asc2"
   local code
   code=$(curl -sS -m 300 --retry 2 --retry-delay 15 \
-    -b "$HOME/.urs_cookies" -c "$HOME/.urs_cookies" -L -n \
+    -b "$HOME/.urs_cookies" -c "$HOME/.urs_cookies" -L --location-trusted -n \
     -o "$f.tmp" -w "%{http_code}" "$url" 2>"$f.err")
-  local n; n=$(grep -cE '^[0-9]{4}-[0-9]{2}' "$f.tmp" 2>/dev/null || echo 0)
-  if [ "$code" = "200" ] && [ "${n:-0}" -ge 10 ]; then
+  local n; n=$(grep -cE '^[0-9]{4}-[0-9]{2}-[0-9]{2}' "$f.tmp" 2>/dev/null) || n=0
+  n=${n//[^0-9]/}; n=${n:-0}
+  # an HTML page is HTTP 200 with plenty of lines, so require real data rows
+  if [ "$code" = "200" ] && [ "$n" -ge 10 ]; then
     mv "$f.tmp" "$f"; rm -f "$f.err"; echo "$n"; return 0
   fi
   echo "HTTP=$code rows=$n" > "$f.fail"

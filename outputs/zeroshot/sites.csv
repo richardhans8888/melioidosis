@@ -1,0 +1,68 @@
+group,site,lat,lon
+taiwan_onset,Kaohsiung,22.63,120.3
+taiwan_onset,Tainan,23.0,120.21
+taiwan_onset,Pingtung,22.67,120.49
+taiwan_onset,Taichung,24.15,120.67
+monthly,Singapore,1.35,103.82
+monthly,Udupi,13.35,74.79
+monthly,Madurai,9.93,78.12
+monthly,Ha Tinh,18.34,105.9
+monthly,Panama,8.98,-79.52
+africa_case,Lambarene,-0.7,10.24
+africa_case,Kilifi,-3.63,39.85
+africa_case,Blantyre/Shire,-15.79,35.0
+africa_case,Beira,-19.84,34.84
+africa_case,Mahajanga,-15.72,46.32
+africa_case,Port Louis,-20.16,57.5
+africa_case,Victoria Mahe,-4.62,55.45
+africa_case,Mamoudzou,-12.78,45.23
+africa_env,Birnin Kebbi,12.45,4.2
+africa_env,Abakaliki,6.32,8.11
+africa_env,Nenwe Enugu,6.0,7.6
+africa_env,Ogun,7.15,3.35
+africa_env,Wakiso Uganda,0.32,32.58
+africa_env,Moshi,-3.35,37.34
+westafrica,Koutiala,12.39,-5.47
+westafrica,Sikasso,11.32,-5.67
+westafrica,Bamako,12.64,-8.0
+westafrica,Segou,13.43,-6.26
+westafrica,Mopti,14.49,-4.2
+westafrica,Bobo-Dioulasso,11.18,-4.3
+westafrica,Ouagadougou,12.37,-1.52
+westafrica,Korhogo,9.46,-5.63
+westafrica,Niamey,13.51,2.11
+westafrica,Abidjan,5.36,-4.01
+westafrica,Tonkolili SL,8.45,-11.9
+westafrica,Banjul,13.45,-16.58
+westafrica,Kumasi Ghana,6.69,-1.62
+westafrica,Kano,12.0,8.52
+westafrica,Ibadan,7.38,3.95
+westafrica,Tamale Ghana,9.4,-0.85
+westafrica,Kara Togo,9.55,1.19
+westafrica,Ndjamena,12.13,15.06
+peaks,Darwin / Top End NT,-12.46,130.84
+peaks,"Townsville region, Qld",-19.26,146.82
+peaks,Far North Queensland,-16.92,145.77
+peaks,Vientiane Capital and surrounding provin,17.97,102.61
+peaks,Siem Reap,13.36,103.86
+peaks,Phnom Penh,11.56,104.92
+peaks,National,12.57,104.99
+peaks,Nakhon Phanom province,17.39,104.78
+peaks,"National, children <15 y",15.87,100.99
+peaks,Songkhla and Phatthalung provinces,7.1,100.4
+peaks,Pahang,3.81,103.33
+peaks,"Alor Setar, Kedah",6.12,100.37
+peaks,"Kota Kinabalu, Sabah",5.96,116.08
+peaks,Negeri Sembilan,2.73,101.94
+peaks,Kelantan,6.12,102.24
+peaks,Brunei Darussalam,4.89,114.94
+peaks,Odisha state,20.25,85.82
+peaks,"Vellore, Tamil Nadu",12.92,79.13
+peaks,"Bhopal, Madhya Pradesh",23.21,77.46
+peaks,National,20.59,78.96
+peaks,National,23.68,90.36
+peaks,National surveillance,7.87,80.77
+peaks,Hainan province,20.02,110.35
+peaks,Kowloon West cluster,22.33,114.16
+peaks,Riau province,0.51,101.45
+peaks,Ceará state,-3.73,-38.53

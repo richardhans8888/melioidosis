@@ -1,0 +1,7 @@
+cases,signal,mean_rank,p
+all 16 cases,wetness,0.67,0.037
+all 16 cases,overflow,0.63,0.106
+all 16 cases,rain,0.64,0.101
+13 with known site,wetness,0.71,0.018
+13 with known site,overflow,0.66,0.071
+13 with known site,rain,0.66,0.066
